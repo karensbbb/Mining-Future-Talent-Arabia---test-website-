@@ -98,6 +98,10 @@
         words. You get a market view, an indicative timeline and our approach, before
         any commitment.
       </p>
+      <div class="split__cta">
+        <a class="btn btn--ore btn--pill" href="#brief">Send a brief</a>
+        <a class="btn btn--ghost-dark btn--pill" href="#book">Book a meeting</a>
+      </div>
     </div>
   </section>
 
@@ -222,6 +226,129 @@
           Dubai, United Arab Emirates. Serving Saudi Arabia, the UAE, Oman and Africa
         </p>
       </form>
+    </div>
+  </section>
+
+  <!-- ================= BOOK A MEETING =================
+       Clients only. This is the ONLY booking form on the site: candidates
+       submit a CV on for-candidates.html and are never offered a meeting.
+       npm test fails if a form[data-booking] appears on any other page, and
+       the "booking as" list must never gain a candidate option.
+       No calendar tool: the request is emailed to the desk through the same
+       relay as the brief form, and a consultant confirms a time by email. -->
+  <section class="band book" id="book">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="badge badge--light">For employers only</p>
+          <h2 class="h-lg">Book a meeting with the mining desk.</h2>
+          <p class="lede" style="margin-top:1.25rem;">
+            Prefer to talk it through? Pick a day and a time window, and a consultant
+            who covers your market confirms by email within one business day.
+          </p>
+          <ul class="checklist">
+            <li>
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9.5l4 4L15 5" stroke="currentColor" stroke-width="2"/></svg>
+              <span><b>Video, phone or in person.</b> In person meetings are held in Dubai.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9.5l4 4L15 5" stroke="currentColor" stroke-width="2"/></svg>
+              <span><b>Confidential from the first call.</b> Nothing you share leaves the desk.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9.5l4 4L15 5" stroke="currentColor" stroke-width="2"/></svg>
+              <span><b>For operators, contractors and investors.</b> Looking for a role? <a href="for-candidates.html#register" style="color:var(--accent);">Submit your CV</a> instead.</span>
+            </li>
+          </ul>
+        </div>
+
+        <form class="form" data-enquiry data-booking
+              data-endpoint="https://formsubmit.co/ajax/02d130beabb92543c96ec571fce3949e"
+              data-mailto="recruitment@futuretalentarabia.com"
+              data-subject="Mining meeting request"
+              novalidate>
+          <div class="form__row">
+            <label class="field">
+              <span>Full name <i>*</i></span>
+              <input type="text" name="name" autocomplete="name" required>
+            </label>
+            <label class="field">
+              <span>Work email <i>*</i></span>
+              <input type="email" name="email" autocomplete="email" required>
+            </label>
+          </div>
+
+          <div class="form__row">
+            <label class="field">
+              <span>Company <i>*</i></span>
+              <input type="text" name="company" autocomplete="organization" required>
+            </label>
+            <label class="field">
+              <span>You are booking as <i>*</i></span>
+              <select name="booking_as" required>
+                <option value="">Please select</option>
+                <option>Mining operator</option>
+                <option>Mining contractor or EPCM firm</option>
+                <option>Investor or developer</option>
+                <option>Other employer</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form__row">
+            <label class="field">
+              <span>Meeting format <i>*</i></span>
+              <select name="meeting_format" required>
+                <option value="">Please select</option>
+                <option>Video call</option>
+                <option>Phone call</option>
+                <option>In person, Dubai</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input type="tel" name="phone" autocomplete="tel">
+            </label>
+          </div>
+
+          <div class="form__row">
+            <label class="field">
+              <span>Preferred date <i>*</i></span>
+              <input type="date" name="preferred_date" required>
+            </label>
+            <label class="field">
+              <span>Preferred time (GST) <i>*</i></span>
+              <select name="preferred_time" required>
+                <option value="">Please select</option>
+                <option>Morning, 9:00 to 12:00</option>
+                <option>Midday, 12:00 to 15:00</option>
+                <option>Afternoon, 15:00 to 18:00</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>What would you like to discuss? <i>*</i></span>
+            <textarea name="message" required placeholder="The role or team, the site, and your timing."></textarea>
+          </label>
+
+          <!-- honeypot: hidden from people, tempting to bots -->
+          <div class="hp" aria-hidden="true">
+            <label>Company website<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+
+          <label class="form__consent">
+            <input type="checkbox" name="consent" required>
+            <span>I have read the <a href="privacy.html">Privacy Policy</a>, and agree that Future Talent Arabia may contact me to arrange this meeting and hold my details for that purpose.</span>
+          </label>
+
+          <button class="btn btn--ore btn--pill btn--block" type="submit">Request the meeting</button>
+
+          <p class="form__status" hidden role="status"></p>
+        </form>
+      </div>
     </div>
   </section>
 

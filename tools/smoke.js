@@ -277,6 +277,39 @@ async function main() {
       });
       await p.close();
     }
+
+    // Meetings are for clients only: the booking form lives on contact.html
+    // and nowhere else, and it never offers a candidate option.
+    for (const route of PAGES) {
+      const p = await browser.newPage();
+      await p.goto(base + route, { waitUntil: 'networkidle2' });
+      const booking = await p.evaluate(() => {
+        const forms = document.querySelectorAll('form[data-booking]');
+        const opts = Array.from(document.querySelectorAll('form[data-booking] option'))
+          .map((o) => o.textContent.toLowerCase());
+        return { count: forms.length, candidateOption: opts.some((t) => /candidate|cv|job seeker/.test(t)) };
+      });
+      if (route === '/contact.html') {
+        check('contact page has the client booking form', booking.count === 1, 'found ' + booking.count);
+        check('booking form offers no candidate option', !booking.candidateOption);
+      } else {
+        check(`${route} has no booking form`, booking.count === 0, 'found ' + booking.count);
+      }
+      await p.close();
+    }
+
+    // The booking form refuses an empty submit like the others.
+    const bp = await browser.newPage();
+    await bp.goto(base + '/contact.html', { waitUntil: 'networkidle2' });
+    const bookingEmpty = await bp.evaluate(() => {
+      const f = document.querySelector('form[data-booking]');
+      if (!f) return { warned: false, invalid: 0 };
+      f.querySelector('button[type="submit"]').click();
+      const s = f.querySelector('.form__status');
+      return { warned: !!s && !s.hidden, invalid: f.querySelectorAll('[aria-invalid="true"]').length };
+    });
+    check('booking form blocks an empty submit', bookingEmpty.warned && bookingEmpty.invalid > 0, 'marked ' + bookingEmpty.invalid);
+    await bp.close();
   } finally {
     await browser.close();
   }
