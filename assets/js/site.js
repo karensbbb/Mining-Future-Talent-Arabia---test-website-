@@ -257,8 +257,18 @@
         fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
           .then(function (res) {
             if (!res.ok) throw new Error('Relay returned ' + res.status);
+            /* FormSubmit can answer 200 with {"success":"false"} (for example
+               if the alias needs activating again), so a 2xx alone is not
+               proof of delivery. Read the body before thanking anyone. */
+            return res.json().catch(function () { return {}; });
+          })
+          .then(function (body) {
+            if (body && String(body.success) === 'false') {
+              throw new Error('Relay refused: ' + (body.message || 'no reason given'));
+            }
             form.reset();
-            say('Thank you. Your enquiry is with our mining desk. We treat every brief as confidential and respond within one business day.', 'ok');
+            say(form.getAttribute('data-success') ||
+              'Thank you. Your enquiry is with our mining desk. We treat every brief as confidential and respond within one business day.', 'ok');
           })
           .catch(function () {
             mailFallback(data, subject);
@@ -276,6 +286,42 @@
         }
       });
     });
+  })();
+
+  /* ----------------------------------------------------------------------
+     Meeting booking: no dates in the past, and a phone number is required
+     whenever the visitor asks for a phone call.
+     ---------------------------------------------------------------------- */
+  (function booking() {
+    var form = document.querySelector('form[data-booking]');
+    if (!form) return;
+
+    var date = form.querySelector('input[name="preferred_date"]');
+    if (date) {
+      var d = new Date();
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      date.min = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+
+    var format = form.querySelector('select[name="meeting_format"]');
+    var phone = form.querySelector('input[name="phone"]');
+    if (!format || !phone) return;
+    var mark = phone.closest('.field') && phone.closest('.field').querySelector('span');
+
+    function sync() {
+      var need = format.value === 'Phone call';
+      phone.required = need;
+      if (!need) phone.removeAttribute('aria-invalid');
+      if (mark) {
+        var star = mark.querySelector('i');
+        if (need && !star) { star = document.createElement('i'); star.textContent = '*'; mark.appendChild(document.createTextNode(' ')); mark.appendChild(star); }
+        if (!need && star) { star.previousSibling && star.previousSibling.nodeType === 3 && star.previousSibling.remove(); star.remove(); }
+      }
+    }
+
+    format.addEventListener('change', sync);
+    form.addEventListener('reset', function () { setTimeout(sync, 0); });
+    sync();
   })();
 
   /* ----------------------------------------------------------------------

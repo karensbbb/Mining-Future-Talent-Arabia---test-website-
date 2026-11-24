@@ -309,7 +309,57 @@ async function main() {
       return { warned: !!s && !s.hidden, invalid: f.querySelectorAll('[aria-invalid="true"]').length };
     });
     check('booking form blocks an empty submit', bookingEmpty.warned && bookingEmpty.invalid > 0, 'marked ' + bookingEmpty.invalid);
+
+    // No past dates; phone becomes required only for a phone call.
+    const bookingRules = await bp.evaluate(() => {
+      const f = document.querySelector('form[data-booking]');
+      const date = f.querySelector('input[name="preferred_date"]');
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      date.value = '2020-01-01';
+      const pastRejected = !date.checkValidity();
+      const fmt = f.querySelector('select[name="meeting_format"]');
+      const phone = f.querySelector('input[name="phone"]');
+      fmt.value = 'Phone call'; fmt.dispatchEvent(new Event('change'));
+      const phoneNeeded = phone.required;
+      fmt.value = 'Video call'; fmt.dispatchEvent(new Event('change'));
+      const phoneOptional = !phone.required;
+      return { min: date.min, today, pastRejected, phoneNeeded, phoneOptional,
+               success: f.getAttribute('data-success') || '' };
+    });
+    check('booking date cannot be in the past', bookingRules.min === bookingRules.today && bookingRules.pastRejected, 'min ' + bookingRules.min);
+    check('booking phone required for a phone call', bookingRules.phoneNeeded);
+    check('booking phone optional otherwise', bookingRules.phoneOptional);
+    check('booking form has its own thank-you', /meeting request/i.test(bookingRules.success));
     await bp.close();
+
+    // A relay that answers 200 with success:"false" must not be treated as sent.
+    const rp = await browser.newPage();
+    await rp.setRequestInterception(true);
+    rp.on('request', (req) => {
+      if (req.url().includes('formsubmit.co')) {
+        req.respond({ status: 200, contentType: 'application/json', body: '{"success":"false","message":"test refusal"}' });
+      } else req.continue();
+    });
+    await rp.goto(base + '/', { waitUntil: 'networkidle2' });
+    await rp.evaluate(() => {
+      window.__mailto = null;
+      const f = document.querySelector('form[data-enquiry]');
+      f.querySelector('[name="name"]').value = 'Test';
+      f.querySelector('[name="company"]').value = 'Test Co';
+      f.querySelector('[name="email"]').value = 'test@example.com';
+      f.querySelector('[name="brief"]').value = 'Test brief';
+      f.querySelector('[name="consent"]').checked = true;
+      f.querySelector('button[type="submit"]').click();
+    });
+    await new Promise((r) => setTimeout(r, 1500));
+    const refused = await rp.evaluate(() => {
+      const s = document.querySelector('form[data-enquiry] .form__status');
+      return { cls: s.className, text: s.textContent };
+    });
+    check('relay refusal is not shown as sent', /--err/.test(refused.cls) && !/Thank you/.test(refused.text), refused.cls);
+    await rp.close();
   } finally {
     await browser.close();
   }
