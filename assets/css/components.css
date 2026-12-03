@@ -1546,18 +1546,14 @@ body.nav-open { overflow: hidden; }
   padding: clamp(1.5rem, 3.4vw, 2.5rem);
   box-shadow: var(--shadow-sm);
 }
-.person__mono {
-  width: clamp(4.5rem, 9vw, 6rem);
+.person__photo {
+  width: clamp(6rem, 12vw, 8.5rem);
+  height: auto;
   aspect-ratio: 1;
+  object-fit: cover;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--ink);
-  color: var(--brass);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.375rem, 2.6vw, 1.875rem);
-  letter-spacing: .02em;
+  background: var(--haze-soft);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--brass);
 }
 .person__body { display: flex; flex-direction: column; gap: .75rem; }
 .person__name { font-size: clamp(1.375rem, 2.4vw, 1.75rem); }
