@@ -8,7 +8,7 @@ serve the folder.
 
 ```bash
 npm run serve     # http://localhost:4321
-npm test          # 222 behavioural checks against the running server
+npm test          # 225 behavioural checks against the running server
 npm run copy      # house style: no dashes, British English, in all visible copy
 npm run shot -- http://localhost:4321/ --all --scale 1
 ```
