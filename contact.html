@@ -30,7 +30,8 @@
     "@type": "EmploymentAgency",
     "name": "Future Talent Arabia, Mining & Metals",
     "email": "recruitment@futuretalentarabia.com",
-    "address": { "@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE" },
+    "telephone": "+971585053307",
+    "address": { "@type": "PostalAddress", "streetAddress": "Floor 12, Innov8, iRise Tower, Al Barsha", "addressLocality": "Dubai", "addressCountry": "AE" },
     "areaServed": ["Saudi Arabia", "United Arab Emirates", "Oman", "Africa"]
   }
 }
@@ -109,11 +110,11 @@
   <section class="band enquiry" id="brief">
     <div class="wrap">
 
-      <!-- Delivers to recruitment@futuretalentarabia.com via the relay in
-           data-endpoint. If that request fails, site.js opens a prefilled
-           mail draft to the same address so the enquiry is never lost. -->
-      <form class="form" data-enquiry
-            data-endpoint="https://formsubmit.co/ajax/02d130beabb92543c96ec571fce3949e"
+      <!-- Posts to FormSubmit, which shows its captcha and then delivers to
+           recruitment@futuretalentarabia.com. The visitor returns here with
+           ?sent=<form id> and site.js shows the thank-you. -->
+      <form id="contact-form" class="form" data-enquiry
+            action="https://formsubmit.co/02d130beabb92543c96ec571fce3949e" method="POST"
             data-mailto="recruitment@futuretalentarabia.com"
             data-subject="Mining talent enquiry"
             novalidate>
@@ -210,7 +211,6 @@
           <label>Company website<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
         </div>
         <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
 
         <label class="form__consent">
           <input type="checkbox" name="consent" required>
@@ -262,8 +262,8 @@
           </ul>
         </div>
 
-        <form class="form" data-enquiry data-booking
-              data-endpoint="https://formsubmit.co/ajax/02d130beabb92543c96ec571fce3949e"
+        <form id="book-form" class="form" data-enquiry data-booking
+              action="https://formsubmit.co/02d130beabb92543c96ec571fce3949e" method="POST"
               data-mailto="recruitment@futuretalentarabia.com"
               data-subject="Mining meeting request"
               data-success="Thank you. Your meeting request is with our mining desk. We will confirm a time by email within one business day."
@@ -338,7 +338,6 @@
             <label>Company website<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
           </div>
           <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
 
           <label class="form__consent">
             <input type="checkbox" name="consent" required>
@@ -376,7 +375,7 @@
         <div class="step reveal">
           <h3>Search &amp; mapping</h3>
           <p>Direct approach to a market mapped by commodity, method and stage. No advert and wait.</p>
-          <span class="step__sla">First longlist in 48 hours</span>
+          <span class="step__sla">First longlist in 4 business days</span>
         </div>
         <div class="step reveal">
           <h3>Technical screening</h3>
@@ -409,13 +408,15 @@
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 18s6-5.2 6-9.5A6 6 0 004 8.5C4 12.8 10 18 10 18z" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="8.5" r="2.2" stroke="currentColor" stroke-width="1.4"/></svg>
           </div>
           <h3>Where we are</h3>
-          <p>Dubai, United Arab Emirates. Serving Saudi Arabia, the UAE, Oman and Africa.</p>
+          <p>Future Talent Arabia, Floor 12, Innov8, iRise Tower, Al Barsha, Dubai, United Arab Emirates. Serving Saudi Arabia, the UAE, Oman and Africa.</p>
+          <p><a href="https://www.futuretalentarabia.com/our-team" rel="noopener" style="color:var(--accent);">Meet our team</a></p>
         </article>
         <article class="proofcard">
           <div class="proofcard__icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.4"/><path d="M10 5.5V10l3 2" stroke="currentColor" stroke-width="1.4"/></svg>
           </div>
-          <h3>When we are reachable</h3>
+          <h3>Call the desk</h3>
+          <p><a href="tel:+971585053307" style="color:var(--accent);">+971 58 505 3307</a></p>
           <p>Sunday to Thursday, Gulf Standard Time. Out of hours briefs are picked up the next working morning.</p>
         </article>
       </div>
@@ -461,12 +462,14 @@
           <li><a href="insights.html">Insights</a></li>
           <li><a href="index.html#faq">Questions</a></li>
           <li><a href="mailto:recruitment@futuretalentarabia.com">recruitment@futuretalentarabia.com</a></li>
+          <li><a href="tel:+971585053307">+971 58 505 3307</a></li>
+          <li><a href="https://www.futuretalentarabia.com/our-team" rel="noopener">Meet our team</a></li>
         </ul>
       </div>
     </div>
     <div class="ftr__base">
       <span>&copy; <span data-year>2026</span> Future Talent Arabia</span>
-      <span>Mining &amp; Metals Practice · Dubai, UAE</span>
+      <span>Mining &amp; Metals Practice · Floor 12, Innov8, iRise Tower, Al Barsha, Dubai, UAE</span>
       <a href="privacy.html">Privacy policy</a>
     </div>
   </div>

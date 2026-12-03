@@ -266,13 +266,14 @@
         </p>
       </div>
 
-      <!-- Delivers to recruitment@futuretalentarabia.com via the relay in
-           data-endpoint. If that request fails, site.js opens a prefilled
-           mail draft to the same address so the enquiry is never lost. -->
-      <form class="form" data-enquiry
-            data-endpoint="https://formsubmit.co/ajax/02d130beabb92543c96ec571fce3949e"
+      <!-- Posts to FormSubmit, which shows its captcha and then delivers to
+           recruitment@futuretalentarabia.com. The visitor returns here with
+           ?sent=<form id> and site.js shows the thank-you. -->
+      <form id="register-form" class="form" data-enquiry
+            action="https://formsubmit.co/02d130beabb92543c96ec571fce3949e" method="POST"
             data-mailto="recruitment@futuretalentarabia.com"
             data-subject="Mining candidate registration"
+            enctype="multipart/form-data"
             novalidate>
         <div class="form__row">
           <label class="field">
@@ -350,7 +351,12 @@
         <label class="field">
           <span>Anything we should know <i>*</i></span>
           <textarea name="message" required placeholder="Current role, what you want next, notice period, location or roster limits."></textarea>
-          <span class="field__hint">We will ask for your CV by reply. Please do not paste it here.</span>
+        </label>
+
+        <label class="field">
+          <span>Your CV <i>*</i></span>
+          <input type="file" name="attachment" accept=".pdf,.doc,.docx" data-max-mb="5" required>
+          <span class="field__hint">PDF or Word, up to 5 MB.</span>
         </label>
 
         <!-- honeypot: hidden from people, tempting to bots -->
@@ -358,7 +364,6 @@
           <label>Company website<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
         </div>
         <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
 
         <label class="form__consent">
           <input type="checkbox" name="consent" required>
@@ -487,12 +492,14 @@
           <li><a href="insights.html">Insights</a></li>
           <li><a href="index.html#faq">Questions</a></li>
           <li><a href="mailto:recruitment@futuretalentarabia.com">recruitment@futuretalentarabia.com</a></li>
+          <li><a href="tel:+971585053307">+971 58 505 3307</a></li>
+          <li><a href="https://www.futuretalentarabia.com/our-team" rel="noopener">Meet our team</a></li>
         </ul>
       </div>
     </div>
     <div class="ftr__base">
       <span>&copy; <span data-year>2026</span> Future Talent Arabia</span>
-      <span>Mining &amp; Metals Practice · Dubai, UAE</span>
+      <span>Mining &amp; Metals Practice · Floor 12, Innov8, iRise Tower, Al Barsha, Dubai, UAE</span>
       <a href="privacy.html">Privacy policy</a>
     </div>
   </div>

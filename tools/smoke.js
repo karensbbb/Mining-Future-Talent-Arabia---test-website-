@@ -258,24 +258,98 @@ async function main() {
     // endpoint is FormSubmit's activated alias for that inbox (the alias hides
     // the address from scrapers), so it is pinned exactly here.
     const DESK = 'recruitment@futuretalentarabia.com';
-    const ENDPOINT = 'https://formsubmit.co/ajax/02d130beabb92543c96ec571fce3949e';
+    // Forms post normally (not AJAX) so FormSubmit's captcha runs and a CV
+    // can be attached. Captcha must stay on: no _captcha=false anywhere.
+    const ENDPOINT = 'https://formsubmit.co/02d130beabb92543c96ec571fce3949e';
     for (const route of ['/', '/contact.html', '/for-candidates.html']) {
       const p = await browser.newPage();
       await p.goto(base + route, { waitUntil: 'networkidle2' });
       const wiring = await p.evaluate(() => Array.from(document.querySelectorAll('form[data-enquiry]'))
         .map((f) => ({
-          endpoint: f.getAttribute('data-endpoint') || '',
+          id: f.id,
+          endpoint: f.getAttribute('action') || '',
+          method: (f.getAttribute('method') || '').toUpperCase(),
           mailto: f.getAttribute('data-mailto') || '',
           subject: f.getAttribute('data-subject') || '',
+          captchaOff: !!f.querySelector('input[name="_captcha"][value="false"]'),
         })));
       check(`${route} has an enquiry form`, wiring.length > 0);
       wiring.forEach((w) => {
-        check(`${route} form posts to the mining desk`,
-          w.endpoint === ENDPOINT, w.endpoint || 'no endpoint');
-        check(`${route} form falls back to the mining desk`, w.mailto === DESK, w.mailto);
-        check(`${route} form sets a subject`, w.subject.length > 0, w.subject);
+        check(`${route} #${w.id} posts to the mining desk`,
+          w.endpoint === ENDPOINT && w.method === 'POST', w.endpoint || 'no action');
+        check(`${route} #${w.id} falls back to the mining desk`, w.mailto === DESK, w.mailto);
+        check(`${route} #${w.id} sets a subject`, w.subject.length > 0, w.subject);
+        check(`${route} #${w.id} keeps the captcha on`, !w.captchaOff);
+        check(`${route} form has an id for the return trip`, !!w.id);
       });
       await p.close();
+    }
+
+    // Candidate form takes a CV: required, PDF or Word, sent as multipart.
+    const cvp = await browser.newPage();
+    await cvp.goto(base + '/for-candidates.html', { waitUntil: 'networkidle2' });
+    const cv = await cvp.evaluate(() => {
+      const f = document.querySelector('#register-form');
+      const input = f && f.querySelector('input[type="file"]');
+      if (!input) return { present: false };
+      const dt = new DataTransfer();
+      dt.items.add(new File(['x'], 'cv.exe', { type: 'application/octet-stream' }));
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change'));
+      const badRejected = !input.checkValidity();
+      const dt2 = new DataTransfer();
+      dt2.items.add(new File(['x'], 'My CV.PDF', { type: 'application/pdf' }));
+      input.files = dt2.files;
+      input.dispatchEvent(new Event('change'));
+      return {
+        present: true,
+        required: input.required,
+        accept: input.accept,
+        enctype: f.enctype,
+        badRejected,
+        pdfAccepted: input.checkValidity(),
+      };
+    });
+    check('candidate form has a CV upload', cv.present);
+    check('CV upload is required and PDF or Word', cv.required && cv.accept === '.pdf,.doc,.docx', cv.accept);
+    check('candidate form sends files', cv.enctype === 'multipart/form-data', cv.enctype);
+    check('CV upload refuses other file types', cv.badRejected);
+    check('CV upload accepts a PDF', cv.pdfAccepted);
+    await cvp.close();
+
+    // Back from FormSubmit with ?sent=<id>: that form shows its thank-you.
+    for (const [route, id, words] of [['/', 'brief-form', /Thank you/], ['/for-candidates.html', 'register-form', /Thank you/], ['/contact.html', 'book-form', /meeting request/i]]) {
+      const sp = await browser.newPage();
+      await sp.goto(`${base}${route}?sent=${id}`, { waitUntil: 'networkidle2' });
+      const st = await sp.evaluate((fid) => {
+        const s = document.querySelector('#' + fid + ' .form__status');
+        return s ? { shown: !s.hidden, text: s.textContent, cls: s.className } : { shown: false };
+      }, id);
+      check(`${route} shows the thank-you after sending`, st.shown && words.test(st.text) && /--ok/.test(st.cls), st.text);
+      await sp.close();
+    }
+
+    // Search engines: robots.txt points at a sitemap that lists every page.
+    const robots = await (await fetch(base + '/robots.txt')).text();
+    check('robots.txt names the sitemap', /Sitemap: https:\/\/mining\.futuretalentarabia\.com\/sitemap\.xml/.test(robots));
+    const sitemap = await (await fetch(base + '/sitemap.xml')).text();
+    for (const pg of PAGES) {
+      const route = typeof pg === 'string' ? pg : pg.route || pg.path || '';
+      if (!route) continue;
+      const loc = 'https://mining.futuretalentarabia.com' + route.replace(/^\/index\.html$/, '/');
+      check(`sitemap lists ${route}`, sitemap.includes(`<loc>${loc}</loc>`));
+    }
+
+    // Contact details and the team link appear in every footer; the old
+    // 48 hour promise is gone.
+    for (const pg of PAGES) {
+      const route = typeof pg === 'string' ? pg : pg.route || pg.path || '';
+      if (!route) continue;
+      const html = await (await fetch(base + route)).text();
+      check(`${route} footer has the phone number`, html.includes('href="tel:+971585053307"'));
+      check(`${route} footer has the office address`, html.includes('Floor 12, Innov8, iRise Tower'));
+      check(`${route} links to the FTA team page`, html.includes('https://www.futuretalentarabia.com/our-team'));
+      check(`${route} makes no 48 hour promise`, !/48(&nbsp;|\s)*hours|<b>48<i>h/.test(html));
     }
 
     // Meetings are for clients only: the booking form lives on contact.html
@@ -334,31 +408,34 @@ async function main() {
     check('booking form has its own thank-you', /meeting request/i.test(bookingRules.success));
     await bp.close();
 
-    // A relay that answers 200 with success:"false" must not be treated as sent.
+    // A valid brief posts to FormSubmit with a subject and a return address.
+    // The request is caught and answered here, so nothing reaches the inbox.
     const rp = await browser.newPage();
     await rp.setRequestInterception(true);
+    let posted = null;
     rp.on('request', (req) => {
       if (req.url().includes('formsubmit.co')) {
-        req.respond({ status: 200, contentType: 'application/json', body: '{"success":"false","message":"test refusal"}' });
+        posted = { url: req.url(), method: req.method(), body: req.postData() || '' };
+        req.respond({ status: 200, contentType: 'text/html', body: '<p>caught</p>' });
       } else req.continue();
     });
     await rp.goto(base + '/', { waitUntil: 'networkidle2' });
-    await rp.evaluate(() => {
-      window.__mailto = null;
-      const f = document.querySelector('form[data-enquiry]');
-      f.querySelector('[name="name"]').value = 'Test';
-      f.querySelector('[name="company"]').value = 'Test Co';
-      f.querySelector('[name="email"]').value = 'test@example.com';
-      f.querySelector('[name="brief"]').value = 'Test brief';
-      f.querySelector('[name="consent"]').checked = true;
-      f.querySelector('button[type="submit"]').click();
-    });
-    await new Promise((r) => setTimeout(r, 1500));
-    const refused = await rp.evaluate(() => {
-      const s = document.querySelector('form[data-enquiry] .form__status');
-      return { cls: s.className, text: s.textContent };
-    });
-    check('relay refusal is not shown as sent', /--err/.test(refused.cls) && !/Thank you/.test(refused.text), refused.cls);
+    await Promise.all([
+      rp.waitForNavigation({ timeout: 5000 }).catch(() => null),
+      rp.evaluate(() => {
+        const f = document.querySelector('#brief-form');
+        f.querySelector('[name="name"]').value = 'Test';
+        f.querySelector('[name="company"]').value = 'Test Co';
+        f.querySelector('[name="email"]').value = 'test@example.com';
+        f.querySelector('[name="brief"]').value = 'Test brief';
+        f.querySelector('[name="consent"]').checked = true;
+        f.querySelector('button[type="submit"]').click();
+      }),
+    ]);
+    const body = decodeURIComponent((posted && posted.body || '').replace(/\+/g, ' '));
+    check('valid brief posts to FormSubmit', !!posted && posted.method === 'POST' && posted.url === ENDPOINT, posted ? posted.url : 'nothing posted');
+    check('post carries the subject', /_subject=Mining talent enquiry: Test Co/.test(body));
+    check('post returns the visitor to the form', /_next=http:\/\/[^&]+\/\?sent=brief-form#brief-form/.test(body));
     await rp.close();
   } finally {
     await browser.close();

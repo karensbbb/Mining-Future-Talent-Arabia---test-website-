@@ -47,7 +47,8 @@
   "url": "https://mining.futuretalentarabia.com/",
   "email": "recruitment@futuretalentarabia.com",
   "description": "Mining and metals recruitment across Saudi Arabia, the UAE, Oman and Africa: exploration, mine development, operations, processing and site leadership.",
-  "address": { "@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE" },
+  "telephone": "+971585053307",
+  "address": { "@type": "PostalAddress", "streetAddress": "Floor 12, Innov8, iRise Tower, Al Barsha", "addressLocality": "Dubai", "addressCountry": "AE" },
   "areaServed": ["Saudi Arabia", "United Arab Emirates", "Oman", "Qatar", "Kuwait", "Bahrain", "Africa"],
   "knowsAbout": ["Mining recruitment", "Critical minerals", "Resource geology", "Mine planning", "Metallurgy", "Saudisation", "Emiratisation", "Omanisation", "FIFO rosters"]
 }
@@ -111,7 +112,7 @@
       <p class="badge">Executive &amp; technical mining search</p>
       <h1 class="h-xl">From the Gulf to Africa, <em>leaders and specialists, on site.</em></h1>
       <p class="hero__lede">
-        Executive and technical search for mining operators, contractors and investors across Saudi Arabia, the UAE, Oman and Africa. Confidential from the first call, with your first longlist in 48&nbsp;hours.
+        Executive and technical search for mining operators, contractors and investors across Saudi Arabia, the UAE, Oman and Africa. Confidential from the first call, with your first longlist in 4&nbsp;business days.
       </p>
       <div class="hero__cta">
         <a class="btn btn--ore btn--pill" href="contact.html">
@@ -632,7 +633,7 @@
           <img src="assets/img/site-team-briefing.png" alt="Four mining professionals in high visibility coveralls and hard hats reviewing a plan on a lookout above an open pit" loading="lazy" decoding="async">
           <!-- Service commitments, not past performance. -->
           <div class="split__chips">
-            <div class="chip"><b>48<i>h</i></b><span>First longlist</span></div>
+            <div class="chip"><b>4<i>days</i></b><span>First longlist (business days)</span></div>
             <div class="chip"><b>14</b><span>Disciplines covered</span></div>
             <div class="chip"><b>4</b><span>Markets covered</span></div>
           </div>
@@ -1020,7 +1021,7 @@
           <p>
             Direct approach to a mapped market, by commodity, method and stage.
           </p>
-          <span class="step__sla">First longlist in 48 hours</span>
+          <span class="step__sla">First longlist in 4 business days</span>
         </div>
         <div class="step reveal">
           <h3>Technical screening</h3>
@@ -1147,9 +1148,9 @@
         </p>
       </div>
 
-      <!-- Delivers to recruitment@futuretalentarabia.com via the relay in
-           data-endpoint. If that request fails, site.js opens a pre-filled
-           mail draft to the same address so the enquiry is never lost. -->
+      <!-- Posts to FormSubmit, which shows its captcha and then delivers to
+           recruitment@futuretalentarabia.com. The visitor returns here with
+           ?sent=<form id> and site.js shows the thank-you. -->
       <div class="briefcard reveal">
 
         <div class="briefcard__media">
@@ -1183,8 +1184,8 @@
             </p>
           </div>
 
-          <form data-enquiry
-                data-endpoint="https://formsubmit.co/ajax/02d130beabb92543c96ec571fce3949e"
+          <form id="brief-form" data-enquiry
+                action="https://formsubmit.co/02d130beabb92543c96ec571fce3949e" method="POST"
                 data-mailto="recruitment@futuretalentarabia.com"
                 data-subject="Mining talent enquiry"
                 novalidate>
@@ -1216,7 +1217,6 @@
               <label>Company website<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
             </div>
             <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_captcha" value="false">
 
             <label class="form__consent">
               <input type="checkbox" name="consent" required>
@@ -1341,13 +1341,15 @@
           <li><a href="insights.html">Insights</a></li>
           <li><a href="#faq">Questions</a></li>
           <li><a href="mailto:recruitment@futuretalentarabia.com">recruitment@futuretalentarabia.com</a></li>
+          <li><a href="tel:+971585053307">+971 58 505 3307</a></li>
+          <li><a href="https://www.futuretalentarabia.com/our-team" rel="noopener">Meet our team</a></li>
         </ul>
       </div>
     </div>
 
     <div class="ftr__base">
       <span>&copy; <span data-year>2026</span> Future Talent Arabia</span>
-      <span>Mining &amp; Metals Practice · Dubai, UAE</span>
+      <span>Mining &amp; Metals Practice · Floor 12, Innov8, iRise Tower, Al Barsha, Dubai, UAE</span>
       <a href="privacy.html">Privacy policy</a>
     </div>
   </div>

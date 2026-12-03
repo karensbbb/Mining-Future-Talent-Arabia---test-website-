@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /archive/
+Disallow: /tools/
+
+Sitemap: https://mining.futuretalentarabia.com/sitemap.xml

@@ -174,18 +174,21 @@
      Enquiry forms.
 
      Every form on this site delivers to the address in data-mailto: the
-     mining desk inbox. The submission is POSTed to the relay in
-     data-endpoint, which forwards it there as an email.
+     mining desk inbox. Each form posts to the FormSubmit alias in its
+     action attribute. FormSubmit shows a captcha (spam protection), emails
+     the submission and any CV to the desk, then returns the visitor to
+     the form, where the thank-you is shown.
 
-     If that request fails for any reason: the relay is down, the visitor is
-     offline, an extension blocked it: we open a pre-filled mail draft to the
-     same address instead. An enquiry is never silently lost.
+     A form with no action falls back to a prefilled mail draft to the
+     data-mailto address.
      ---------------------------------------------------------------------- */
   (function enquiry() {
     var forms = document.querySelectorAll('form[data-enquiry]');
     if (!forms.length) return;
 
     var DESK = 'recruitment@futuretalentarabia.com';
+    var sentId = (location.search.match(/[?&]sent=([^&#]*)/) || [])[1];
+    if (sentId) sentId = decodeURIComponent(sentId);
 
     Array.prototype.forEach.call(forms, function (form) {
       var status = form.querySelector('.form__status');
@@ -217,6 +220,56 @@
           '&body=' + encodeURIComponent(asText(data));
       }
 
+      /* A hidden field the relay reads; created if the markup lacks it. */
+      function hidden(name, value) {
+        var el = form.querySelector('input[type="hidden"][name="' + name + '"]');
+        if (!el) {
+          el = document.createElement('input');
+          el.type = 'hidden';
+          el.name = name;
+          form.appendChild(el);
+        }
+        el.value = value;
+      }
+
+      var successText = form.getAttribute('data-success') ||
+        'Thank you. Your enquiry is with our mining desk. We treat every brief as confidential and respond within one business day.';
+
+      /* Back from the relay: FormSubmit sends the visitor to _next, which
+         carries ?sent=<this form's id>. */
+      if (form.id && sentId === form.id) say(successText, 'ok');
+
+      /* CV files: type and size are checked here so a visitor is not sent
+         to the relay only to be refused there. */
+      Array.prototype.forEach.call(form.querySelectorAll('input[type="file"]'), function (input) {
+        input.addEventListener('change', function () {
+          var file = input.files && input.files[0];
+          var msg = '';
+          if (file) {
+            var max = parseFloat(input.getAttribute('data-max-mb') || '5');
+            var ok = (input.getAttribute('accept') || '').split(',').some(function (ext) {
+              ext = ext.trim().toLowerCase();
+              return ext && file.name.toLowerCase().slice(-ext.length) === ext;
+            });
+            if (!ok) msg = 'Please attach a PDF or Word document.';
+            else if (file.size > max * 1024 * 1024) msg = 'That file is over ' + max + ' MB. Please attach a smaller version.';
+          }
+          input.setCustomValidity(msg);
+          if (msg) {
+            input.setAttribute('aria-invalid', 'true');
+            say(msg, 'err');
+          } else if (input.getAttribute('aria-invalid') === 'true') {
+            input.setAttribute('aria-invalid', 'false');
+          }
+        });
+      });
+
+      /* Coming back with the browser's back button restores a disabled
+         button from the page cache; switch it back on. */
+      window.addEventListener('pageshow', function () {
+        if (submit) { submit.disabled = false; submit.textContent = submitLabel; }
+      });
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
 
@@ -242,41 +295,25 @@
         var subject = form.getAttribute('data-subject') || 'Mining enquiry';
         var who = data.get('company') || data.get('first_name');
         if (who) subject += ': ' + who;
-        data.set('_subject', subject);
 
-        var endpoint = form.getAttribute('data-endpoint');
-
-        if (!endpoint) {
+        /* No relay configured: hand the visitor a prefilled email instead. */
+        if (!form.getAttribute('action')) {
           mailFallback(data, subject);
           say('Opening your email client with the enquiry prefilled and addressed to ' + to + '.', 'ok');
           return;
         }
 
-        if (submit) { submit.disabled = true; submit.textContent = 'Sending…'; }
+        /* A normal post, not a background request: it lets FormSubmit run
+           its captcha and carry a CV attachment, neither of which its
+           background (AJAX) route supports. _next brings the visitor back
+           to this form with ?sent=<id> so the thank-you shows here. */
+        hidden('_subject', subject);
+        if (form.id && /^https?:$/.test(location.protocol)) {
+          hidden('_next', location.origin + location.pathname + '?sent=' + encodeURIComponent(form.id) + '#' + form.id);
+        }
 
-        fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
-          .then(function (res) {
-            if (!res.ok) throw new Error('Relay returned ' + res.status);
-            /* FormSubmit can answer 200 with {"success":"false"} (for example
-               if the alias needs activating again), so a 2xx alone is not
-               proof of delivery. Read the body before thanking anyone. */
-            return res.json().catch(function () { return {}; });
-          })
-          .then(function (body) {
-            if (body && String(body.success) === 'false') {
-              throw new Error('Relay refused: ' + (body.message || 'no reason given'));
-            }
-            form.reset();
-            say(form.getAttribute('data-success') ||
-              'Thank you. Your enquiry is with our mining desk. We treat every brief as confidential and respond within one business day.', 'ok');
-          })
-          .catch(function () {
-            mailFallback(data, subject);
-            say('We could not send that from the page, so we have opened an email to ' + to + ' with your details filled in. Please press send, or write to us at that address directly.', 'err');
-          })
-          .then(function () {
-            if (submit) { submit.disabled = false; submit.textContent = submitLabel; }
-          });
+        if (submit) { submit.disabled = true; submit.textContent = 'Sending…'; }
+        HTMLFormElement.prototype.submit.call(form);
       });
 
       /* Clear the invalid marker as soon as the visitor starts fixing it. */

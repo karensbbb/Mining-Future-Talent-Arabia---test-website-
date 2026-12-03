@@ -8,7 +8,7 @@ serve the folder.
 
 ```bash
 npm run serve     # http://localhost:4321
-npm test          # 151 behavioural checks against the running server
+npm test          # 222 behavioural checks against the running server
 npm run copy      # house style: no dashes, British English, in all visible copy
 npm run shot -- http://localhost:4321/ --all --scale 1
 ```
@@ -52,36 +52,42 @@ links but not a missing menu item.
 
 ## Forms — where enquiries go
 
-There are three, and they are deliberately different lengths:
+There are four, and they are deliberately different lengths:
 
 | Form | Where | Fields |
 | --- | --- | --- |
 | **Brief card** | `index.html` — split-panel card, photo left, fields right | Name, Company, Email address, Brief |
 | **Detailed brief** | `contact.html` | Name, email, phone, company, enquiry type, service, commodity, location, timing, message |
-| **Candidate registration** | `for-candidates.html` | Name, email, phone, discipline, experience, location, arrangement, commodities, message |
+| **Meeting request** | `contact.html#book-form`, employers only | Name, work email, company, booking as, format, phone (required for a phone call), date (today or later), GST time window, topic |
+| **Candidate registration** | `for-candidates.html` | Name, email, phone, discipline, experience, location, arrangement, commodities, message, **CV file** (PDF or Word, up to 5 MB, required) |
 
 The landing page one is short on purpose — it is the low-friction route in, and
 it links across to the detailed form for anyone who wants to give full context
 up front. `npm test` asserts it stays at those four fields.
 
-All three deliver to **recruitment@futuretalentarabia.com**. Each is wired the
+All four deliver to **recruitment@futuretalentarabia.com**. Each is wired the
 same way:
 
 ```html
-<form class="form" data-enquiry
-      data-endpoint="https://formsubmit.co/ajax/02d130beabb92543c96ec571fce3949e"
+<form id="brief-form" data-enquiry
+      action="https://formsubmit.co/02d130beabb92543c96ec571fce3949e" method="POST"
       data-mailto="recruitment@futuretalentarabia.com"
       data-subject="Mining talent enquiry">
 ```
 
-- `data-endpoint` — the relay that forwards the submission to the inbox as email.
-- `data-mailto` — the fallback. If the POST fails for any reason (relay down,
-  visitor offline, extension blocking it), `site.js` opens a pre-filled mail
-  draft to the same address. An enquiry is never silently lost.
-- `data-subject` — the subject line the desk will see.
+- `action`: FormSubmit's alias for the inbox. The form posts there normally
+  (not in the background), so FormSubmit shows its **captcha** before
+  delivering. That is the spam protection; do not add `_captcha=false`. A
+  normal post is also what lets the candidate form carry a CV file; FormSubmit's
+  background (AJAX) route supports neither.
+- `id`: `site.js` sets `_next` to this page with `?sent=<id>#<id>`, so after the
+  captcha the visitor lands back on the form and sees the thank-you
+  (`data-success` overrides the default message, as the meeting form does).
+- `data-mailto`: used only if a form has no `action`; `site.js` then opens a
+  prefilled mail draft to that address.
+- `data-subject`: the subject line the desk will see (sent as `_subject`).
 
-Each form also carries a honeypot (`_honey`) that is stripped before send, and
-`_captcha=false` so submitters are not bounced through a challenge page.
+Each form also carries a honeypot (`_honey`), which FormSubmit drops as spam.
 
 ### Activation: done
 
@@ -94,15 +100,14 @@ pins this exact endpoint, so update `tools/smoke.js` if it ever changes.
 
 Submissions pass through formsubmit.co, which means enquiry contents transit a
 third party. Given the confidentiality commitment this site makes, you may
-prefer not to. Swapping is a one-line change per form — replace the
-`data-endpoint` value with any handler that accepts a `multipart/form-data` POST
+prefer not to. Swapping is a one-line change per form: replace the
+`action` value with any handler that accepts a `multipart/form-data` POST
 and returns 2xx:
 
 - your own mail handler on the site's hosting;
 - your ATS or CRM's inbound webhook;
 - Formspree / Basin / Web3Forms, if you want an account-backed service.
 
-`data-mailto` stays as it is either way, so the fallback keeps working.
 `npm test` asserts that every form on the site points at the desk address — it
 will fail loudly if a form is ever wired somewhere else.
 
@@ -119,9 +124,9 @@ page. Every figure is dated and links to its source (government, regulator,
 USGS or company release). Review them at least every six months, and only
 add a figure you can link to a credible source. Not a claim about FTA.
 
-**Service commitments** — the employer image chips (`48h` first longlist, `14`
+**Service commitments** — the employer image chips (`4` business days to first longlist, `14`
 disciplines, `6` GCC markets) and the four process SLA chips (response within 1
-business day · first longlist in 48 hours · shortlist inside 10 working days ·
+business day · first longlist in 4 business days · shortlist inside 10 working days ·
 tracked to your start date). These state what the desk undertakes to do, not
 past performance. The SLA chips appear on three pages — `index.html`,
 `services.html` and `contact.html` — so change all three together.
@@ -139,7 +144,10 @@ loops), `.proofcard` takes awards or testimonials as-is, and both `.chip` and
 
 - Canonical URLs, Open Graph tags and JSON-LD breadcrumbs point at `https://mining.futuretalentarabia.com/`, served by GitHub Pages from the `main` branch. Keep the root `CNAME` file tracked to bind that domain. If the address changes, update `CNAME` and re-run the search for `mining.futuretalentarabia.com` across the HTML.
 - A scalable SVG browser favicon is now wired across the live pages. The existing logo PNG remains the Apple touch icon; replace it with a square touch-icon asset if a dedicated iOS icon is required.
-- The LinkedIn URL in the footer still needs confirmation against FTA's official social account.
+- The LinkedIn URL in the footer matches the one on futuretalentarabia.com/contact-us.
+- Phone (+971 58 505 3307) and office address (Floor 12, Innov8, iRise Tower, Al Barsha, Dubai) are in every footer, on the contact page and in the JSON-LD. They were taken from futuretalentarabia.com/contact-us; change them everywhere if that page changes.
+- Every footer links to the team page on the main site (futuretalentarabia.com/our-team). The return link, from the main site to this one, has to be added in the main site's own editor.
+- `robots.txt` and `sitemap.xml` are at the root. Add a page to the site, add it to the sitemap; `npm test` checks every page is listed. Submit the sitemap in Google Search Console once the domain is verified there.
 - `privacy.html` is linked from the site footer and all enquiry consent labels. Before launch, have FTA review its responsible legal entity, applicable privacy requirements, FormSubmit/vendor terms, data-transfer details and retention practices.
 
 ---
