@@ -369,6 +369,8 @@ async function main() {
       check(`${route} footer has the phone number`, html.includes('href="tel:+971585053307"'));
       check(`${route} footer has the office address`, html.includes('Floor 12, Innov8, iRise Tower'));
       check(`${route} links to the FTA team page`, html.includes('https://www.futuretalentarabia.com/our-team'));
+      const teamLinks = html.match(/<a [^>]*our-team"[^>]*>/g) || [];
+      check(`${route} team links open in a new tab`, teamLinks.length > 0 && teamLinks.every((a) => /target="_blank"/.test(a) && /rel="noopener"/.test(a)), teamLinks.length + ' links');
       if (['/', '/contact.html', '/for-candidates.html'].includes(route)) {
         check(`${route} names the mining consultant`, html.includes('class="person__name">Beth Gee<'));
       }
