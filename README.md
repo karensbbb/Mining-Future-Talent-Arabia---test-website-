@@ -8,7 +8,7 @@ serve the folder.
 
 ```bash
 npm run serve     # http://localhost:4321
-npm test          # 225 behavioural checks against the running server
+npm test          # 269 behavioural checks against the running server
 npm run copy      # house style: no dashes, British English, in all visible copy
 npm run shot -- http://localhost:4321/ --all --scale 1
 ```
@@ -40,6 +40,8 @@ tools/smoke.js             behavioural test suite
 tools/copycheck.js         house style check: no dash characters (em, en or hyphen) and no
                            American spellings anywhere a visitor can read
 tools/screenshot.js        deterministic screenshots via Puppeteer
+tools/optimise-images.js   re-encodes the photos to WebP (pages) and 1200x630 JPEG (link previews); re-run after changing a photo
+404.html                   branded page not found page; GitHub Pages serves it for any missing URL
 archive/                   the previous single-page build. NOT the live site — it still
                            has the old STAGE 01-05 labels and no lifecycle buttons.
 ```
@@ -148,6 +150,8 @@ loops), `.proofcard` takes awards or testimonials as-is, and both `.chip` and
 - Phone (+971 58 505 3307) and office address (Floor 12, Innov8, iRise Tower, Al Barsha, Dubai) are in every footer, on the contact page and in the JSON-LD. They were taken from futuretalentarabia.com/contact-us; change them everywhere if that page changes.
 - Every footer links to the team page on the main site (futuretalentarabia.com/our-team). The return link, from the main site to this one, has to be added in the main site's own editor.
 - `robots.txt` and `sitemap.xml` are at the root. Add a page to the site, add it to the sitemap; `npm test` checks every page is listed. Submit the sitemap in Google Search Console once the domain is verified there.
+- Search: every page has a unique title, a description under 165 characters, canonical, Open Graph and Twitter tags, and `robots` set to index. The home page carries EmploymentAgency and WebSite structured data linking this site to futuretalentarabia.com, LinkedIn and Beth Gee. `npm test` checks all of this.
+- Photos load as WebP (about 90% smaller than the PNG originals, which stay in `assets/img` and `FTA_BRAND_ASSETS`). Change a photo by replacing the PNG and running `node tools/optimise-images.js`.
 - `privacy.html` is linked from the site footer and all enquiry consent labels. Before launch, have FTA review its responsible legal entity, applicable privacy requirements, FormSubmit/vendor terms, data-transfer details and retention practices.
 
 ---

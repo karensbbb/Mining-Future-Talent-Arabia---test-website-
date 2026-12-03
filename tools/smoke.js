@@ -340,6 +340,26 @@ async function main() {
       check(`sitemap lists ${route}`, sitemap.includes(`<loc>${loc}</loc>`));
     }
 
+    // Search basics on every page: unique title, description that fits in
+    // a results page, canonical, og:url, link preview image, light photos.
+    const titles = new Set();
+    for (const route of PAGES) {
+      const html = await (await fetch(base + route)).text();
+      const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+      const desc = (html.match(/name="description" content="([^"]*)"/) || [])[1] || '';
+      const ogImg = (html.match(/property="og:image" content="https:\/\/mining\.futuretalentarabia\.com(\/[^"]+)"/) || [])[1] || '';
+      check(`${route} has a unique title`, title && !titles.has(title), title);
+      titles.add(title);
+      check(`${route} description fits in search results`, desc.length >= 70 && desc.length <= 165, desc.length + ' chars');
+      check(`${route} has canonical and og:url`, /rel="canonical"/.test(html) && /property="og:url"/.test(html));
+      check(`${route} is indexable`, /name="robots" content="index, follow/.test(html));
+      check(`${route} preview image is a 1200x630 JPEG`, /^\/assets\/img\/og\/[a-z-]+\.jpg$/.test(ogImg) && (await fetch(base + ogImg)).ok, ogImg);
+      check(`${route} loads no PNG photos`, !/assets\/img\/(open-pit|processing|site-team|underground)[a-z-]*\.png/.test(html));
+    }
+    const nfHtml = await (await fetch(base + '/404.html')).text();
+    check('404 page exists and is not indexed', /name="robots" content="noindex/.test(nfHtml));
+    check('404 page links home with root paths', /href="\/"/.test(nfHtml) && !/(href|src)="assets\//.test(nfHtml));
+
     // Contact details and the team link appear in every footer; the old
     // 48 hour promise is gone.
     for (const pg of PAGES) {

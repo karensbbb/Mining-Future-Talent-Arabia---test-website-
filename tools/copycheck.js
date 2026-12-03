@@ -26,7 +26,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const PAGES = ['index.html', 'services.html', 'commodities.html', 'for-candidates.html',
-  'insights.html', 'contact.html', 'privacy.html'];
+  'insights.html', 'contact.html', 'privacy.html', '404.html'];
 
 const DASH = /[-‐‑‒–—―−﹘﹣－]/;
 
@@ -83,7 +83,7 @@ function htmlCopy(src) {
     tag.replace(/\b(alt|title|aria-label|placeholder)="([^"]*)"/g, (_, attr, v) => {
       out.push({ line: lineAt(i), text: decode(v), where: attr });
     });
-    if (name === 'meta' && /(name="(description|twitter:[a-z]+)"|property="og:(title|description|site_name)")/.test(tag)) {
+    if (name === 'meta' && /(name="(description|twitter:(title|description))"|property="og:(title|description|site_name)")/.test(tag)) {
       const c = tag.match(/content="([^"]*)"/);
       if (c) out.push({ line: lineAt(i), text: decode(c[1]), where: 'meta' });
     }
