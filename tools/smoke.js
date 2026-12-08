@@ -61,6 +61,17 @@ function check(name, ok, detail) {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`);
 }
 
+// Google Tag Manager (container GTM-T72KM66Z), standard snippet: the
+// script first in <head>, the noscript iframe first in <body>, once each
+// per page. A second copy would double count visits.
+function googleTagOnce(html) {
+  const scripts = (html.match(/googletagmanager\.com\/gtm\.js/g) || []).length;
+  const frames = (html.match(/googletagmanager\.com\/ns\.html/g) || []).length;
+  const headFirst = /<head>\s*<!-- Google Tag Manager -->\s*<script>\(function\(w,d,s,l,i\)[\s\S]*?event:'gtm\.js'[\s\S]*?'GTM-T72KM66Z'\);<\/script>/.test(html);
+  const bodyFirst = /<body>\s*<!-- Google Tag Manager \(noscript\) -->\s*<noscript><iframe src="https:\/\/www\.googletagmanager\.com\/ns\.html\?id=GTM-T72KM66Z"/.test(html);
+  return scripts === 1 && frames === 1 && headFirst && bodyFirst;
+}
+
 async function main() {
   const browser = await puppeteer.launch({
     executablePath: resolveBrowser(),
@@ -355,8 +366,10 @@ async function main() {
       check(`${route} is indexable`, /name="robots" content="index, follow/.test(html));
       check(`${route} preview image is a 1200x630 JPEG`, /^\/assets\/img\/og\/[a-z-]+\.jpg$/.test(ogImg) && (await fetch(base + ogImg)).ok, ogImg);
       check(`${route} loads no PNG photos`, !/assets\/img\/(open-pit|processing|site-team|underground)[a-z-]*\.png/.test(html));
+      check(`${route} has exactly one Google tag (head and body)`, googleTagOnce(html));
     }
     const nfHtml = await (await fetch(base + '/404.html')).text();
+    check('404 page has exactly one Google tag (head and body)', googleTagOnce(nfHtml));
     check('404 page exists and is not indexed', /name="robots" content="noindex/.test(nfHtml));
     check('404 page links home with root paths', /href="\/"/.test(nfHtml) && !/(href|src)="assets\//.test(nfHtml));
 
