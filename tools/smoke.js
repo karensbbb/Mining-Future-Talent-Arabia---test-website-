@@ -251,7 +251,7 @@ async function main() {
       if (!f) return { present: false };
       const fields = Array.from(f.querySelectorAll('input, textarea, select'))
         .map((el) => el.name)
-        .filter((n) => n && n[0] !== '_' && n !== 'consent');
+        .filter((n) => n && n[0] !== '_' && n !== 'Agreed to privacy policy');
       f.querySelector('button[type="submit"]').click();
       await new Promise((r) => setTimeout(r, 200));
       const status = f.querySelector('.form__status');
@@ -495,7 +495,7 @@ async function main() {
         f.querySelector('[name="company"]').value = 'Test Co';
         f.querySelector('[name="email"]').value = 'test@example.com';
         f.querySelector('[name="brief"]').value = 'Test brief';
-        f.querySelector('[name="consent"]').checked = true;
+        f.querySelector('[name="Agreed to privacy policy"]').checked = true;
         f.querySelector('button[type="submit"]').click();
       });
       await new Promise((r) => setTimeout(r, 2500));
@@ -513,7 +513,7 @@ async function main() {
 
     const ok = await sendBrief({ success: 'true', message: 'The form was submitted successfully.' }, 3200);
     check('valid brief posts to FormSubmit direct route', !!ok.post && ok.post.url === AJAX, ok.post ? ok.post.url : 'nothing posted');
-    check('post carries every field', ok.json.name === 'Test' && ok.json.company === 'Test Co' && ok.json.email === 'test@example.com' && ok.json.brief === 'Test brief');
+    check('post carries every field', ok.json.name === 'Test' && ok.json.company === 'Test Co' && ok.json.email === 'test@example.com' && ok.json.brief === 'Test brief' && ok.json['Agreed to privacy policy'] === 'Yes');
     check('post carries the subject', ok.json._subject === 'Mining talent enquiry: Test Co', ok.json._subject);
     check('post leaves out the bot trap and return address', !('_honey' in ok.json) && !('_next' in ok.json));
     check('sent brief lands on the thank-you page', /\/thank-you\.html\?sent=brief-form$/.test(ok.url), ok.url);
