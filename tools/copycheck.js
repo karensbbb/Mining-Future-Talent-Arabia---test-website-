@@ -26,7 +26,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const PAGES = ['index.html', 'services.html', 'commodities.html', 'for-candidates.html',
-  'insights.html', 'contact.html', 'privacy.html', '404.html'];
+  'insights.html', 'contact.html', 'privacy.html', '404.html', 'thank-you.html'];
 
 const DASH = /[-‐‑‒–—―−﹘﹣－]/;
 

@@ -8,7 +8,7 @@ serve the folder.
 
 ```bash
 npm run serve     # http://localhost:4321
-npm test          # 284 behavioural checks against the running server
+npm test          # 293 behavioural checks against the running server
 npm run copy      # house style: no dashes, British English, in all visible copy
 npm run shot -- http://localhost:4321/ --all --scale 1
 ```
@@ -82,9 +82,10 @@ same way:
   delivering. That is the spam protection; do not add `_captcha=false`. A
   normal post is also what lets the candidate form carry a CV file; FormSubmit's
   background (AJAX) route supports neither.
-- `id`: `site.js` sets `_next` to this page with `?sent=<id>#<id>`, so after the
-  captcha the visitor lands back on the form and sees the thank-you
-  (`data-success` overrides the default message, as the meeting form does).
+- `id`: `site.js` sets `_next` to `/thank-you.html?sent=<id>`, so after the
+  captcha the visitor lands on the thank-you page, which shows the message and
+  next steps for that form (the copy lives in the `thanks()` block of `site.js`).
+  Google Analytics counts `generate_lead` on any address containing `sent=`.
 - `data-mailto`: used only if a form has no `action`; `site.js` then opens a
   prefilled mail draft to that address.
 - `data-subject`: the subject line the desk will see (sent as `_subject`).

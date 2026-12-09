@@ -176,12 +176,65 @@
      Every form on this site delivers to the address in data-mailto: the
      mining desk inbox. Each form posts to the FormSubmit alias in its
      action attribute. FormSubmit shows a captcha (spam protection), emails
-     the submission and any CV to the desk, then returns the visitor to
-     the form, where the thank-you is shown.
+     the submission and any CV to the desk, then sends the visitor to
+     thank-you.html, which shows the message for that form.
 
      A form with no action falls back to a prefilled mail draft to the
      data-mailto address.
      ---------------------------------------------------------------------- */
+  /* ----------------------------------------------------------------------
+     Thank-you page: ?sent=<form id> picks the message for that form. An
+     unknown or missing id keeps the general message already in the page.
+     ---------------------------------------------------------------------- */
+  (function thanks() {
+    var box = document.querySelector('[data-thanks]');
+    if (!box) return;
+    var id = (location.search.match(/[?&]sent=([^&#]*)/) || [])[1];
+    var client = {
+      title: 'Your brief is <em>with our mining desk.</em>',
+      lede: 'Thank you. We treat every brief as confidential. The consultant who covers your market will reply by email within one business day.',
+      steps: ['We read your brief and pass it to the consultant who covers your market.',
+              'They reply within one business day to agree the scope of the search.',
+              'Once the search is agreed, your first longlist follows in 4 business days.'],
+      primary: ['/', 'Back to mining home'], secondary: ['/services.html', 'Our services']
+    };
+    var COPY = {
+      'brief-form': client,
+      'contact-form': client,
+      'book-form': {
+        title: 'Your meeting request is <em>with our mining desk.</em>',
+        lede: 'Thank you. We will confirm a time by email within one business day.',
+        steps: ['We check your preferred date against the diary of the consultant who covers your market.',
+                'You receive an email confirming the time and how we will meet.'],
+        primary: ['/', 'Back to mining home'], secondary: ['/services.html', 'Our services']
+      },
+      'register-form': {
+        title: 'Your CV is <em>with our mining desk.</em>',
+        lede: 'Thank you for registering. Your CV goes to no employer without your permission for that role.',
+        steps: ['A consultant reads your CV and notes the roles and regions that suit you.',
+                'When a search matches your experience, we contact you to talk it through first.',
+                'Only with your agreement do we put you forward to that employer.'],
+        primary: ['/for-candidates.html', 'Back to candidates'], secondary: ['/insights.html', 'Read our insights']
+      }
+    };
+    var c = id && COPY[decodeURIComponent(id)];
+    if (!c) return;
+    box.querySelector('[data-thanks-title]').innerHTML = c.title;
+    box.querySelector('[data-thanks-lede]').textContent = c.lede;
+    var ol = box.querySelector('[data-thanks-steps]');
+    ol.innerHTML = '';
+    c.steps.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s;
+      ol.appendChild(li);
+    });
+    [['[data-thanks-primary]', c.primary], ['[data-thanks-secondary]', c.secondary]].forEach(function (p) {
+      var a = box.querySelector(p[0]);
+      a.href = p[1][0];
+      a.textContent = p[1][1];
+    });
+  })();
+
   (function enquiry() {
     var forms = document.querySelectorAll('form[data-enquiry]');
     if (!forms.length) return;
@@ -235,8 +288,8 @@
       var successText = form.getAttribute('data-success') ||
         'Thank you. Your enquiry is with our mining desk. We treat every brief as confidential and respond within one business day.';
 
-      /* Back from the relay: FormSubmit sends the visitor to _next, which
-         carries ?sent=<this form's id>. */
+      /* Older return addresses (?sent=<id> on the form's own page) still
+         show the message in place. */
       if (form.id && sentId === form.id) say(successText, 'ok');
 
       /* CV files: type and size are checked here so a visitor is not sent
@@ -305,11 +358,12 @@
 
         /* A normal post, not a background request: it lets FormSubmit run
            its captcha and carry a CV attachment, neither of which its
-           background (AJAX) route supports. _next brings the visitor back
-           to this form with ?sent=<id> so the thank-you shows here. */
+           background (AJAX) route supports. _next sends the visitor to the
+           thank-you page with ?sent=<id>, which picks the right message.
+           Analytics counts a lead on any address containing "sent=". */
         hidden('_subject', subject);
         if (form.id && /^https?:$/.test(location.protocol)) {
-          hidden('_next', location.origin + location.pathname + '?sent=' + encodeURIComponent(form.id) + '#' + form.id);
+          hidden('_next', location.origin + '/thank-you.html?sent=' + encodeURIComponent(form.id));
         }
 
         if (submit) { submit.disabled = true; submit.textContent = 'Sending…'; }

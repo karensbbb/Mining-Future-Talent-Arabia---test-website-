@@ -339,6 +339,30 @@ async function main() {
       await sp.close();
     }
 
+    // The thank-you page: one per form, with its own message and next steps.
+    const tyHtml = await (await fetch(base + '/thank-you.html')).text();
+    check('thank-you page has exactly one Google tag, first in <head>', googleTagOnce(tyHtml));
+    check('thank-you page is not indexed', /name="robots" content="noindex/.test(tyHtml));
+    check('thank-you page uses root paths', !/(href|src)="assets\//.test(tyHtml));
+    check('thank-you page is not in the sitemap', !(await (await fetch(base + '/sitemap.xml')).text()).includes('thank-you'));
+    for (const [id, title, back] of [
+      ['brief-form', /Your brief is/, '/'],
+      ['contact-form', /Your brief is/, '/'],
+      ['book-form', /Your meeting request is/, '/'],
+      ['register-form', /Your CV is/, '/for-candidates.html'],
+      ['', /Your message is/, '/'],
+    ]) {
+      const tp = await browser.newPage();
+      await tp.goto(`${base}/thank-you.html${id ? '?sent=' + id : ''}`, { waitUntil: 'networkidle2' });
+      const ty = await tp.evaluate(() => ({
+        h1: document.querySelector('h1').textContent,
+        steps: document.querySelectorAll('[data-thanks-steps] li').length,
+        back: document.querySelector('[data-thanks-primary]').getAttribute('href'),
+      }));
+      check(`thank-you page for ${id || 'unknown form'} shows its message`, title.test(ty.h1) && ty.steps >= 2 && ty.back === back, ty.h1 + ' · ' + ty.back);
+      await tp.close();
+    }
+
     // Search engines: robots.txt points at a sitemap that lists every page.
     const robots = await (await fetch(base + '/robots.txt')).text();
     check('robots.txt names the sitemap', /Sitemap: https:\/\/mining\.futuretalentarabia\.com\/sitemap\.xml/.test(robots));
@@ -472,7 +496,7 @@ async function main() {
     const body = decodeURIComponent((posted && posted.body || '').replace(/\+/g, ' '));
     check('valid brief posts to FormSubmit', !!posted && posted.method === 'POST' && posted.url === ENDPOINT, posted ? posted.url : 'nothing posted');
     check('post carries the subject', /_subject=Mining talent enquiry: Test Co/.test(body));
-    check('post returns the visitor to the form', /_next=http:\/\/[^&]+\/\?sent=brief-form#brief-form/.test(body));
+    check('post sends the visitor to the thank-you page', /_next=http:\/\/[^&\/]+\/thank-you\.html\?sent=brief-form(&|$)/.test(body), (body.match(/_next=[^&]*/) || [''])[0]);
     await rp.close();
   } finally {
     await browser.close();
