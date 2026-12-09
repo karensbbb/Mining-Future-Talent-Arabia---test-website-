@@ -281,6 +281,7 @@ async function main() {
           mailto: f.getAttribute('data-mailto') || '',
           subject: f.getAttribute('data-subject') || '',
           captchaOff: !!f.querySelector('input[name="_captcha"][value="false"]'),
+          next: (f.querySelector('input[name="_next"]') || {}).value || '',
         })));
       check(`${route} has an enquiry form`, wiring.length > 0);
       wiring.forEach((w) => {
@@ -290,6 +291,7 @@ async function main() {
         check(`${route} #${w.id} sets a subject`, w.subject.length > 0, w.subject);
         check(`${route} #${w.id} keeps the captcha on`, !w.captchaOff);
         check(`${route} form has an id for the return trip`, !!w.id);
+        check(`${route} #${w.id} returns to the thank-you page even without scripts`, w.next.endsWith('/thank-you.html?sent=' + w.id), w.next);
       });
       await p.close();
     }
