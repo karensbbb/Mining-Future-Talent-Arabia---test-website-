@@ -265,12 +265,11 @@ async function main() {
     await brief.close();
 
     // Every form on the site must deliver to the mining desk inbox. The relay
-    // endpoint is FormSubmit's activated alias for that inbox (the alias hides
-    // the address from scrapers), so it is pinned exactly here.
+    // endpoint names that inbox directly, so it is pinned exactly here.
     const DESK = 'recruitment@futuretalentarabia.com';
     // Forms post normally (not AJAX) so FormSubmit's captcha runs and a CV
     // can be attached. Captcha must stay on: no _captcha=false anywhere.
-    const ENDPOINT = 'https://formsubmit.co/02d130beabb92543c96ec571fce3949e';
+    const ENDPOINT = 'https://formsubmit.co/recruitment@futuretalentarabia.com';
     for (const route of ['/', '/contact.html', '/for-candidates.html']) {
       const p = await browser.newPage();
       await p.goto(base + route, { waitUntil: 'networkidle2' });

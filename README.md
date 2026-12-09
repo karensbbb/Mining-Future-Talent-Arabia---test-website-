@@ -72,7 +72,7 @@ same way:
 
 ```html
 <form id="brief-form" data-enquiry
-      action="https://formsubmit.co/02d130beabb92543c96ec571fce3949e" method="POST"
+      action="https://formsubmit.co/recruitment@futuretalentarabia.com" method="POST"
       data-mailto="recruitment@futuretalentarabia.com"
       data-subject="Mining talent enquiry">
 ```
@@ -92,12 +92,18 @@ same way:
 
 Each form also carries a honeypot (`_honey`), which FormSubmit drops as spam.
 
-### Activation: done
+### Activation
 
-The endpoint is FormSubmit's activated alias for
-recruitment@futuretalentarabia.com (`02d130beabb92543c96ec571fce3949e`), set up
-in October 2026. The alias keeps the address out of the page source. `npm test`
-pins this exact endpoint, so update `tools/smoke.js` if it ever changes.
+Every form posts to `https://formsubmit.co/recruitment@futuretalentarabia.com`.
+The inbox is named in the endpoint (it is already public in every footer), so
+there is no doubt where submissions go. On 9 December 2026 this replaced the
+hashed alias `02d130beabb92543c96ec571fce3949e`: FormSubmit accepted posts to
+the alias but showed no captcha, ignored `_next` and nothing reached the inbox.
+
+The first post to the address makes FormSubmit email an activation link to
+recruitment@futuretalentarabia.com (check Junk and the Microsoft 365
+quarantine for `formsubmit.co`). Click **Activate Form** once and every later
+submission is delivered. `npm test` pins this endpoint in `tools/smoke.js`.
 
 ### If you would rather not use a third-party relay
 
