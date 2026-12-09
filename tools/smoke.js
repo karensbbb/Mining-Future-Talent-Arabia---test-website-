@@ -281,6 +281,7 @@ async function main() {
           mailto: f.getAttribute('data-mailto') || '',
           subject: f.getAttribute('data-subject') || '',
           captchaOff: !!f.querySelector('input[name="_captcha"][value="false"]'),
+          enctype: f.getAttribute('enctype') || '',
           next: (f.querySelector('input[name="_next"]') || {}).value || '',
         })));
       check(`${route} has an enquiry form`, wiring.length > 0);
@@ -290,6 +291,7 @@ async function main() {
         check(`${route} #${w.id} falls back to the mining desk`, w.mailto === DESK, w.mailto);
         check(`${route} #${w.id} sets a subject`, w.subject.length > 0, w.subject);
         check(`${route} #${w.id} keeps the captcha on`, !w.captchaOff);
+        check(`${route} #${w.id} sends as multipart, like the CV form`, w.enctype === 'multipart/form-data', w.enctype);
         check(`${route} form has an id for the return trip`, !!w.id);
         check(`${route} #${w.id} returns to the thank-you page even without scripts`, w.next.endsWith('/thank-you.html?sent=' + w.id), w.next);
       });
@@ -494,10 +496,13 @@ async function main() {
         f.querySelector('button[type="submit"]').click();
       }),
     ]);
-    const body = decodeURIComponent((posted && posted.body || '').replace(/\+/g, ' '));
+    // Forms send as multipart (like the CV form): read each named part.
+    const raw = posted && posted.body || '';
+    const field = (n) => (raw.match(new RegExp('name="' + n + '"\\r\\n\\r\\n([^\\r]*)')) || [])[1] || '';
     check('valid brief posts to FormSubmit', !!posted && posted.method === 'POST' && posted.url === ENDPOINT, posted ? posted.url : 'nothing posted');
-    check('post carries the subject', /_subject=Mining talent enquiry: Test Co/.test(body));
-    check('post sends the visitor to the thank-you page', /_next=http:\/\/[^&\/]+\/thank-you\.html\?sent=brief-form(&|$)/.test(body), (body.match(/_next=[^&]*/) || [''])[0]);
+    check('post is sent as multipart, like the CV form', /^-+/.test(raw) && /Content-Disposition: form-data/.test(raw));
+    check('post carries the subject', field('_subject') === 'Mining talent enquiry: Test Co', field('_subject'));
+    check('post sends the visitor to the thank-you page', /^http:\/\/[^/]+\/thank-you\.html\?sent=brief-form$/.test(field('_next')), field('_next'));
     await rp.close();
   } finally {
     await browser.close();
