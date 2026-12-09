@@ -472,21 +472,24 @@ async function main() {
     check('booking form has its own thank-you', /meeting request/i.test(bookingRules.success));
     await bp.close();
 
-    // A valid brief posts to FormSubmit with a subject and a return address.
-    // The request is caught and answered here, so nothing reaches the inbox.
-    const rp = await browser.newPage();
-    await rp.setRequestInterception(true);
-    let posted = null;
-    rp.on('request', (req) => {
-      if (req.url().includes('formsubmit.co')) {
-        posted = { url: req.url(), method: req.method(), body: req.postData() || '' };
-        req.respond({ status: 200, contentType: 'text/html', body: '<p>caught</p>' });
-      } else req.continue();
-    });
-    await rp.goto(base + '/', { waitUntil: 'networkidle2' });
-    await Promise.all([
-      rp.waitForNavigation({ timeout: 5000 }).catch(() => null),
-      rp.evaluate(() => {
+    // Client forms send through FormSubmit's direct route (/ajax/), the one
+    // proven to reach the inbox. Requests are caught and answered here, so
+    // nothing reaches the inbox.
+    const AJAX = ENDPOINT.replace('formsubmit.co/', 'formsubmit.co/ajax/');
+    async function sendBrief(reply, waitMs) {
+      const rp = await browser.newPage();
+      await rp.setRequestInterception(true);
+      const seen = { posts: [] };
+      rp.on('request', (req) => {
+        if (req.url().includes('formsubmit.co')) {
+          seen.posts.push({ url: req.url(), method: req.method(), body: req.postData() || '' });
+          if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST' } });
+          req.respond({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(reply) });
+        } else req.continue();
+      });
+      await rp.goto(base + '/', { waitUntil: 'networkidle2' });
+      await new Promise((r) => setTimeout(r, waitMs));
+      await rp.evaluate(() => {
         const f = document.querySelector('#brief-form');
         f.querySelector('[name="name"]').value = 'Test';
         f.querySelector('[name="company"]').value = 'Test Co';
@@ -494,16 +497,32 @@ async function main() {
         f.querySelector('[name="brief"]').value = 'Test brief';
         f.querySelector('[name="consent"]').checked = true;
         f.querySelector('button[type="submit"]').click();
-      }),
-    ]);
-    // Forms send as multipart (like the CV form): read each named part.
-    const raw = posted && posted.body || '';
-    const field = (n) => (raw.match(new RegExp('name="' + n + '"\\r\\n\\r\\n([^\\r]*)')) || [])[1] || '';
-    check('valid brief posts to FormSubmit', !!posted && posted.method === 'POST' && posted.url === ENDPOINT, posted ? posted.url : 'nothing posted');
-    check('post is sent as multipart, like the CV form', /^-+/.test(raw) && /Content-Disposition: form-data/.test(raw));
-    check('post carries the subject', field('_subject') === 'Mining talent enquiry: Test Co', field('_subject'));
-    check('post sends the visitor to the thank-you page', /^http:\/\/[^/]+\/thank-you\.html\?sent=brief-form$/.test(field('_next')), field('_next'));
-    await rp.close();
+      });
+      await new Promise((r) => setTimeout(r, 2500));
+      seen.url = rp.url();
+      seen.status = await rp.evaluate(() => {
+        const s = document.querySelector('#brief-form .form__status');
+        return s && !s.hidden ? s.textContent : '';
+      }).catch(() => '');
+      await rp.close();
+      const post = seen.posts.find((p) => p.method === 'POST');
+      seen.post = post;
+      try { seen.json = JSON.parse(post && post.body || '{}'); } catch (e) { seen.json = {}; }
+      return seen;
+    }
+
+    const ok = await sendBrief({ success: 'true', message: 'The form was submitted successfully.' }, 3200);
+    check('valid brief posts to FormSubmit direct route', !!ok.post && ok.post.url === AJAX, ok.post ? ok.post.url : 'nothing posted');
+    check('post carries every field', ok.json.name === 'Test' && ok.json.company === 'Test Co' && ok.json.email === 'test@example.com' && ok.json.brief === 'Test brief');
+    check('post carries the subject', ok.json._subject === 'Mining talent enquiry: Test Co', ok.json._subject);
+    check('post leaves out the bot trap and return address', !('_honey' in ok.json) && !('_next' in ok.json));
+    check('sent brief lands on the thank-you page', /\/thank-you\.html\?sent=brief-form$/.test(ok.url), ok.url);
+
+    const refused = await sendBrief({ success: 'false', message: 'refused' }, 3200);
+    check('a refused send stays on the form with a clear message', /could not be sent/.test(refused.status) && !/thank-you/.test(refused.url), refused.status);
+
+    const fast = await sendBrief({ success: 'true' }, 0);
+    check('a form sent instantly (a bot) is not posted', !fast.post);
   } finally {
     await browser.close();
   }

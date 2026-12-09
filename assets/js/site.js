@@ -240,6 +240,7 @@
     if (!forms.length) return;
 
     var DESK = 'recruitment@futuretalentarabia.com';
+    var openedAt = Date.now();
     var sentId = (location.search.match(/[?&]sent=([^&#]*)/) || [])[1];
     if (sentId) sentId = decodeURIComponent(sentId);
 
@@ -356,18 +357,52 @@
           return;
         }
 
-        /* A normal post, not a background request: it lets FormSubmit run
-           its captcha and carry a CV attachment, neither of which its
-           background (AJAX) route supports. _next sends the visitor to the
-           thank-you page with ?sent=<id>, which picks the right message.
+        /* The thank-you page with ?sent=<id> picks the right message.
            Analytics counts a lead on any address containing "sent=". */
-        hidden('_subject', subject);
-        if (form.id && /^https?:$/.test(location.protocol)) {
-          hidden('_next', location.origin + '/thank-you.html?sent=' + encodeURIComponent(form.id));
+        var thanks = (/^https?:$/.test(location.protocol) ? location.origin : '') +
+          '/thank-you.html?sent=' + encodeURIComponent(form.id);
+
+        /* Forms with a CV use FormSubmit's normal post: it carries the file
+           and runs FormSubmit's captcha. */
+        if (form.querySelector('input[type="file"]')) {
+          hidden('_subject', subject);
+          if (form.id) hidden('_next', thanks);
+          if (submit) { submit.disabled = true; submit.textContent = 'Sending…'; }
+          HTMLFormElement.prototype.submit.call(form);
+          return;
         }
 
+        /* Client forms use FormSubmit's direct route (/ajax/), the one
+           proven to reach the inbox on 9 December 2026: the normal post
+           showed FormSubmit's own "Thanks!" page and delivered nothing.
+           The direct route has no FormSubmit captcha, so bots are stopped
+           here: the hidden honeypot above, and a form sent within a few
+           seconds of the page opening is treated as a bot. */
+        if (Date.now() - openedAt < 3000) return;
+
+        var payload = {};
+        data.forEach(function (value, key) {
+          if (key === '_next' || key === '_honey' || key === '_captcha') return;
+          payload[key] = String(value);
+        });
+        payload._subject = subject;
+
         if (submit) { submit.disabled = true; submit.textContent = 'Sending…'; }
-        HTMLFormElement.prototype.submit.call(form);
+        var fail = function () {
+          if (submit) { submit.disabled = false; submit.textContent = submitLabel; }
+          say('Sorry, your enquiry could not be sent just now. Please try again, or email it to ' + to + '.', 'err');
+        };
+        fetch(form.getAttribute('action').replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (body) {
+            /* FormSubmit answers 200 even when it refuses, so read the body. */
+            if (res.ok && String(body.success) === 'true') window.location.href = thanks;
+            else fail();
+          });
+        }).catch(fail);
       });
 
       /* Clear the invalid marker as soon as the visitor starts fixing it. */
