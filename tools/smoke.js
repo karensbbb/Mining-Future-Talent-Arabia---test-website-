@@ -484,7 +484,8 @@ async function main() {
         if (req.url().includes('formsubmit.co')) {
           seen.posts.push({ url: req.url(), method: req.method(), body: req.postData() || '' });
           if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST' } });
-          req.respond({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(reply) });
+          const answer = () => req.respond({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(reply) }).catch(() => {});
+          if (reply.delayMs) setTimeout(answer, reply.delayMs); else answer();
         } else req.continue();
       });
       await rp.goto(base + '/', { waitUntil: 'networkidle2' });
@@ -498,7 +499,7 @@ async function main() {
         f.querySelector('[name="Agreed to privacy policy"]').checked = true;
         f.querySelector('button[type="submit"]').click();
       });
-      await new Promise((r) => setTimeout(r, 2500));
+      await new Promise((r) => setTimeout(r, reply.waitMs || 2500));
       seen.url = rp.url();
       seen.status = await rp.evaluate(() => {
         const s = document.querySelector('#brief-form .form__status');
@@ -507,7 +508,9 @@ async function main() {
       await rp.close();
       const post = seen.posts.find((p) => p.method === 'POST');
       seen.post = post;
-      try { seen.json = JSON.parse(post && post.body || '{}'); } catch (e) { seen.json = {}; }
+      // Plain form fields, so the browser sends one request (no preflight).
+      seen.json = Object.fromEntries(new URLSearchParams(post && post.body || ''));
+      seen.preflight = seen.posts.some((p) => p.method === 'OPTIONS');
       return seen;
     }
 
@@ -515,11 +518,17 @@ async function main() {
     check('valid brief posts to FormSubmit direct route', !!ok.post && ok.post.url === AJAX, ok.post ? ok.post.url : 'nothing posted');
     check('post carries every field', ok.json.name === 'Test' && ok.json.company === 'Test Co' && ok.json.email === 'test@example.com' && ok.json.brief === 'Test brief' && ok.json['Agreed to privacy policy'] === 'Yes');
     check('post carries the subject', ok.json._subject === 'Mining talent enquiry: Test Co', ok.json._subject);
+    check('brief is sent in one request, without a preflight', !ok.preflight);
     check('post leaves out the bot trap and return address', !('_honey' in ok.json) && !('_next' in ok.json));
     check('sent brief lands on the thank-you page', /\/thank-you\.html\?sent=brief-form$/.test(ok.url), ok.url);
 
     const refused = await sendBrief({ success: 'false', message: 'refused' }, 3200);
     check('a refused send stays on the form with a clear message', /could not be sent/.test(refused.status) && !/thank-you/.test(refused.url), refused.status);
+
+    // FormSubmit can take over a minute: the visitor still reaches the
+    // thank-you page within about 10 seconds while the send carries on.
+    const slow = await sendBrief({ success: 'true', delayMs: 30000, waitMs: 12000 }, 3200);
+    check('a slow FormSubmit still lands on the thank-you page', /\/thank-you\.html\?sent=brief-form$/.test(slow.url), slow.url);
 
     const fast = await sendBrief({ success: 'true' }, 0);
     check('a form sent instantly (a bot) is not posted', !fast.post);

@@ -380,29 +380,49 @@
            seconds of the page opening is treated as a bot. */
         if (Date.now() - openedAt < 3000) return;
 
-        var payload = {};
+        /* Sent as plain form fields (not JSON) so the browser makes one
+           request instead of a permission check followed by the send:
+           FormSubmit can take several seconds per request. */
+        var payload = new URLSearchParams();
         data.forEach(function (value, key) {
           if (key === '_next' || key === '_honey' || key === '_captcha') return;
-          payload[key] = String(value);
+          if (key === '_subject') return;
+          payload.append(key, String(value));
         });
-        payload._subject = subject;
+        payload.append('_subject', subject);
 
         if (submit) { submit.disabled = true; submit.textContent = 'Sending…'; }
-        var fail = function () {
+        var done = false;
+        function finish() {
+          if (done) return;
+          done = true;
+          window.location.href = thanks;
+        }
+        function fail() {
+          if (done) return;
+          done = true;
           if (submit) { submit.disabled = false; submit.textContent = submitLabel; }
-          say('Sorry, your enquiry could not be sent just now. Please try again, or email it to ' + to + '.', 'err');
-        };
+          say('Sorry, your enquiry could not be sent just now. Please email it to ' + to + ' and we will pick it up straight away.', 'err');
+        }
+        /* FormSubmit only answers once it has emailed the desk, which on
+           9 December 2026 took up to 80 seconds. keepalive lets the send
+           carry on after the visitor moves to the thank-you page, so they
+           wait at most 10 seconds. A clear refusal or a network error
+           inside that window still shows the error instead. */
+        var patience = setTimeout(finish, 10000);
         fetch(form.getAttribute('action').replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(payload)
+          headers: { 'Accept': 'application/json' },
+          body: payload,
+          keepalive: true
         }).then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (body) {
+            clearTimeout(patience);
             /* FormSubmit answers 200 even when it refuses, so read the body. */
-            if (res.ok && String(body.success) === 'true') window.location.href = thanks;
+            if (res.ok && String(body.success) === 'true') finish();
             else fail();
           });
-        }).catch(fail);
+        }).catch(function () { clearTimeout(patience); fail(); });
       });
 
       /* Clear the invalid marker as soon as the visitor starts fixing it. */
