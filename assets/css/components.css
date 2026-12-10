@@ -1637,3 +1637,96 @@ body.nav-open { overflow: hidden; }
 .thanks__cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 .thanks__note { margin-top: 1.5rem; color: #B9C6C9; font-size: .9375rem; }
 .thanks__note a { color: #fff; text-decoration: underline; text-underline-offset: .2em; }
+
+/* --------------------------------------------------------------------------
+   Side by side: two sections on the same topic share one band, so the
+   page scrolls less. Each column keeps its own short heading. Stacks on
+   narrow screens.
+   -------------------------------------------------------------------------- */
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+.duo__col { min-width: 0; }
+.duohead { margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
+.duohead .lede { margin-top: .875rem; max-width: 34em; }
+.duohead .h-lg { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+@media (max-width: 60rem) {
+  .duo { grid-template-columns: 1fr; gap: clamp(3rem, 8vw, 4.5rem); }
+}
+
+/* Process steps in a half-width column: two by two. */
+.process__grid--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 34rem) { .process__grid--duo { grid-template-columns: 1fr; } }
+
+/* FAQ in a half-width column: full column width, no centring. */
+.duo .faq { background: none; }
+.duo .faq__list { max-width: none; margin-inline: 0; }
+
+/* Consultant beside a form: the card fills its column, photo a little
+   smaller, and the promises sit underneath as a short list. */
+.duo .person {
+  max-width: none;
+  margin-inline: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.duo .person__photo { width: clamp(5rem, 8vw, 6.5rem); }
+.duo__points {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: .75rem;
+}
+.duo__points li {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  gap: .75rem;
+  align-items: start;
+  font-family: var(--font-mono);
+  font-size: .6875rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.duo__points svg { margin-top: .1875rem; color: var(--accent); }
+@media (max-width: 36rem) {
+  .duo .person { grid-template-columns: 1fr; }
+}
+
+/* A brief card holding only the form (its consultant sits beside it). */
+.briefcard--solo { grid-template-columns: 1fr; max-width: none; margin-inline: 0; }
+
+/* Employers and candidates as two cards in one band. */
+.audiences { background: var(--bg); }
+.duo--cards { align-items: stretch; gap: clamp(1.25rem, 3vw, 2rem); }
+.aud {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+  padding: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+.aud .h-lg { font-size: clamp(1.625rem, 2.6vw, 2.25rem); margin-top: 1.25rem; }
+.aud .lede { margin-top: 1rem; font-size: 1rem; }
+.aud .checklist { margin-top: 1.5rem; gap: .75rem; }
+.aud .split__cta { margin-top: auto; padding-top: 1.75rem; }
+.aud .trustrow { margin-top: 1.25rem; }
+.aud--dark { background: var(--d-bg); border-color: var(--d-rule); border-top-color: var(--brass); }
+.checklist--dark li { color: var(--d-muted); }
+.checklist--dark svg { background: rgba(216,164,94,.12); color: var(--brass); }
+.aud--dark .trustrow { color: var(--d-muted); }
+.aud .badge { align-self: flex-start; }
+
+/* A full form inside a half-width column. */
+.duo .form { max-width: none; margin-inline: 0; }
+
+/* Beth stays in view beside a long form on wide screens. */
+@media (min-width: 60.0625rem) {
+  .duo--contact > #team { position: sticky; top: calc(var(--hdr-h) + 1.5rem); }
+}

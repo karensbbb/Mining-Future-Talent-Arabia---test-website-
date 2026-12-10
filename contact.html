@@ -121,125 +121,157 @@
 
   <!-- ================= FORM ================= -->
   <section class="band enquiry" id="brief">
-    <div class="wrap">
-
-      <!-- Posts to FormSubmit, which shows its captcha and then delivers to
-           recruitment@futuretalentarabia.com. The visitor then lands on
-           thank-you.html?sent=<form id>. -->
-      <form id="contact-form" class="form" data-enquiry
-            action="https://formsubmit.co/recruitment@futuretalentarabia.com" method="POST"
-            data-mailto="recruitment@futuretalentarabia.com"
-            data-subject="Mining talent enquiry"
-            enctype="multipart/form-data"
-            novalidate>
-        <div class="form__row">
-          <label class="field">
-            <span>First name <i>*</i></span>
-            <input type="text" name="first_name" autocomplete="given-name" required>
-          </label>
-          <label class="field">
-            <span>Last name <i>*</i></span>
-            <input type="text" name="last_name" autocomplete="family-name" required>
-          </label>
+    <!-- Consultant beside the form: who reads it, and the form itself. -->
+    <div class="wrap duo duo--contact">
+      <div class="duo__col" id="team">
+        <div class="duohead">
+          <p class="eyebrow">Who you will speak to</p>
+          <h2 class="h-lg">Your brief goes to Beth.</h2>
+          <p class="lede">Our mining consultant for operators, contractors and investors.</p>
         </div>
+        <article class="person reveal">
+          <img class="person__photo" src="assets/img/beth-gee.webp" width="480" height="480" alt="Portrait of Beth Gee" loading="lazy" decoding="async">
+          <div class="person__body">
+            <h3 class="person__name">Beth Gee</h3>
+            <p class="person__role">Talent Acquisition &amp; Business Development Manager · Mining, Critical Minerals &amp; Rare Earths</p>
+            <p>
+              An executive search specialist with more than 15 years of industry experience,
+              Beth finds leadership and specialist talent for mining operators, EPC firms,
+              contractors and industrial organisations.
+            </p>
+            <p>
+              Her focus is mining, critical minerals, industrial operations and sustainable
+              resource projects across Saudi Arabia, the GCC and international markets.
+            </p>
+            <div class="person__links">
+              <a href="https://www.linkedin.com/in/beth-gee-01415b349" rel="noopener">Beth on LinkedIn</a>
+              <a href="mailto:recruitment@futuretalentarabia.com">recruitment@futuretalentarabia.com</a>
+              <a href="tel:+971585053307">+971 58 505 3307</a>
+              <a href="https://www.futuretalentarabia.com/our-team" target="_blank" rel="noopener">Meet the wider team</a>
+            </div>
+          </div>
+        </article>
+      </div>
 
-        <div class="form__row">
+      <div class="duo__col">
+        <!-- Posts to FormSubmit, which shows its captcha and then delivers to
+             recruitment@futuretalentarabia.com. The visitor then lands on
+             thank-you.html?sent=<form id>. -->
+        <form id="contact-form" class="form" data-enquiry
+              action="https://formsubmit.co/recruitment@futuretalentarabia.com" method="POST"
+              data-mailto="recruitment@futuretalentarabia.com"
+              data-subject="Mining talent enquiry"
+              enctype="multipart/form-data"
+              novalidate>
+          <div class="form__row">
+            <label class="field">
+              <span>First name <i>*</i></span>
+              <input type="text" name="first_name" autocomplete="given-name" required>
+            </label>
+            <label class="field">
+              <span>Last name <i>*</i></span>
+              <input type="text" name="last_name" autocomplete="family-name" required>
+            </label>
+          </div>
+
+          <div class="form__row">
+            <label class="field">
+              <span>Work email <i>*</i></span>
+              <input type="email" name="email" autocomplete="email" required>
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input type="tel" name="phone" autocomplete="tel">
+            </label>
+          </div>
+
+          <div class="form__row">
+            <label class="field">
+              <span>Company</span>
+              <input type="text" name="company" autocomplete="organization">
+            </label>
+            <label class="field">
+              <span>I am contacting you as <i>*</i></span>
+              <select name="enquiry_type" required>
+                <option value="">Please select</option>
+                <option>An employer with a role to fill</option>
+                <option>An employer planning a mobilisation</option>
+                <option>A candidate looking for a role</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form__row">
+            <label class="field">
+              <span>Service you are interested in</span>
+              <select name="service">
+                <option value="">Not sure yet</option>
+                <option>Retained executive search</option>
+                <option>Specialist technical hiring</option>
+                <option>Project mobilisation</option>
+                <option>Contract &amp; project staffing</option>
+                <option>Workforce planning &amp; benchmarking</option>
+                <option>Training &amp; competency assurance</option>
+                <option>Market entry &amp; localisation advisory</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Commodity</span>
+              <select name="commodity">
+                <option value="">Not applicable</option>
+                <option>Gold</option>
+                <option>Phosphate</option>
+                <option>Bauxite &amp; alumina</option>
+                <option>Copper &amp; zinc</option>
+                <option>Industrial minerals</option>
+                <option>Downstream &amp; smelting</option>
+                <option>Rare earths &amp; critical minerals</option>
+                <option>Aggregates &amp; quarrying</option>
+                <option>Mining services &amp; contracting</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form__row">
+            <label class="field">
+              <span>Site location</span>
+              <input type="text" name="location" placeholder="e.g. Northern Borders, KSA">
+            </label>
+            <label class="field">
+              <span>When does it need to be filled?</span>
+              <input type="text" name="timing" placeholder="e.g. on site by Q2">
+            </label>
+          </div>
+
           <label class="field">
-            <span>Work email <i>*</i></span>
-            <input type="email" name="email" autocomplete="email" required>
+            <span>Tell us about the role or the problem <i>*</i></span>
+            <textarea name="message" required placeholder="The role, the stage of the operation, the roster, and the date it has to be filled."></textarea>
+            <span class="field__hint">Have a position description or manning schedule? Send it by reply once we are in touch.</span>
           </label>
-          <label class="field">
-            <span>Phone</span>
-            <input type="tel" name="phone" autocomplete="tel">
+
+          <!-- honeypot: hidden from people, tempting to bots -->
+          <div class="hp" aria-hidden="true">
+            <label>Company website<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_next" value="https://mining.futuretalentarabia.com/thank-you.html?sent=contact-form">
+          <input type="hidden" name="_subject" value="Mining talent enquiry">
+
+          <label class="form__consent">
+            <input type="checkbox" name="Agreed to privacy policy" value="Yes" required>
+            <span>I have read the <a href="privacy.html">Privacy Policy</a>, and agree that Future Talent Arabia may contact me about this enquiry and hold my details for that purpose.</span>
           </label>
-        </div>
 
-        <div class="form__row">
-          <label class="field">
-            <span>Company</span>
-            <input type="text" name="company" autocomplete="organization">
-          </label>
-          <label class="field">
-            <span>I am contacting you as <i>*</i></span>
-            <select name="enquiry_type" required>
-              <option value="">Please select</option>
-              <option>An employer with a role to fill</option>
-              <option>An employer planning a mobilisation</option>
-              <option>A candidate looking for a role</option>
-            </select>
-          </label>
-        </div>
+          <button class="btn btn--ore btn--pill btn--block" type="submit">Send the brief</button>
 
-        <div class="form__row">
-          <label class="field">
-            <span>Service you are interested in</span>
-            <select name="service">
-              <option value="">Not sure yet</option>
-              <option>Retained executive search</option>
-              <option>Specialist technical hiring</option>
-              <option>Project mobilisation</option>
-              <option>Contract &amp; project staffing</option>
-              <option>Workforce planning &amp; benchmarking</option>
-              <option>Training &amp; competency assurance</option>
-              <option>Market entry &amp; localisation advisory</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Commodity</span>
-            <select name="commodity">
-              <option value="">Not applicable</option>
-              <option>Gold</option>
-              <option>Phosphate</option>
-              <option>Bauxite &amp; alumina</option>
-              <option>Copper &amp; zinc</option>
-              <option>Industrial minerals</option>
-              <option>Downstream &amp; smelting</option>
-              <option>Rare earths &amp; critical minerals</option>
-              <option>Aggregates &amp; quarrying</option>
-              <option>Mining services &amp; contracting</option>
-            </select>
-          </label>
-        </div>
+          <p class="form__status" hidden role="status"></p>
 
-        <div class="form__row">
-          <label class="field">
-            <span>Site location</span>
-            <input type="text" name="location" placeholder="e.g. Northern Borders, KSA">
-          </label>
-          <label class="field">
-            <span>When does it need to be filled?</span>
-            <input type="text" name="timing" placeholder="e.g. on site by Q2">
-          </label>
-        </div>
-
-        <label class="field">
-          <span>Tell us about the role or the problem <i>*</i></span>
-          <textarea name="message" required placeholder="The role, the stage of the operation, the roster, and the date it has to be filled."></textarea>
-          <span class="field__hint">Have a position description or manning schedule? Send it by reply once we are in touch.</span>
-        </label>
-
-        <!-- honeypot: hidden from people, tempting to bots -->
-        <div class="hp" aria-hidden="true">
-          <label>Company website<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
-        </div>
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_next" value="https://mining.futuretalentarabia.com/thank-you.html?sent=contact-form">
-        <input type="hidden" name="_subject" value="Mining talent enquiry">
-
-        <label class="form__consent">
-          <input type="checkbox" name="Agreed to privacy policy" value="Yes" required>
-          <span>I have read the <a href="privacy.html">Privacy Policy</a>, and agree that Future Talent Arabia may contact me about this enquiry and hold my details for that purpose.</span>
-        </label>
-
-        <button class="btn btn--ore btn--pill btn--block" type="submit">Send the brief</button>
-
-        <p class="form__status" hidden role="status"></p>
-
-        <p class="form__note">
-          Or email <a href="mailto:recruitment@futuretalentarabia.com" style="color:var(--accent);">recruitment@futuretalentarabia.com</a><br>
-          Dubai, United Arab Emirates. Serving Saudi Arabia, the UAE, Oman and Africa
-        </p>
-      </form>
+          <p class="form__note">
+            Or email <a href="mailto:recruitment@futuretalentarabia.com" style="color:var(--accent);">recruitment@futuretalentarabia.com</a><br>
+            Dubai, United Arab Emirates. Serving Saudi Arabia, the UAE, Oman and Africa
+          </p>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -409,42 +441,6 @@
   </section>
 
   <!-- ================= DIRECT ================= -->
-  <!-- ================= Named consultant ================= -->
-  <section class="band" id="team" style="background: var(--bg);">
-    <div class="wrap">
-      <div class="sechead sechead--center">
-        <div>
-          <p class="eyebrow">Who you will speak to</p>
-          <h2 class="h-lg">Your brief goes to Beth.</h2>
-        </div>
-        <p class="lede">Our mining consultant for operators, contractors and investors.</p>
-      </div>
-
-      <article class="person reveal">
-        <img class="person__photo" src="assets/img/beth-gee.webp" width="480" height="480" alt="Portrait of Beth Gee" loading="lazy" decoding="async">
-        <div class="person__body">
-          <h3 class="person__name">Beth Gee</h3>
-          <p class="person__role">Talent Acquisition &amp; Business Development Manager · Mining, Critical Minerals &amp; Rare Earths</p>
-          <p>
-            An executive search specialist with more than 15 years of industry experience,
-            Beth finds leadership and specialist talent for mining operators, EPC firms,
-            contractors and industrial organisations.
-          </p>
-          <p>
-            Her focus is mining, critical minerals, industrial operations and sustainable
-            resource projects across Saudi Arabia, the GCC and international markets.
-          </p>
-          <div class="person__links">
-            <a href="https://www.linkedin.com/in/beth-gee-01415b349" rel="noopener">Beth on LinkedIn</a>
-            <a href="mailto:recruitment@futuretalentarabia.com">recruitment@futuretalentarabia.com</a>
-            <a href="tel:+971585053307">+971 58 505 3307</a>
-            <a href="https://www.futuretalentarabia.com/our-team" target="_blank" rel="noopener">Meet the wider team</a>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
-
   <section class="band" style="background: var(--bg-alt);">
     <div class="wrap">
       <div class="proof__grid" style="grid-template-columns: repeat(3, minmax(0,1fr));">
