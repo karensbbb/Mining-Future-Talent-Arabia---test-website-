@@ -181,3 +181,14 @@ brochure, not a site that converts. The gaps it had:
 
 All ten are addressed. The palette, typography and the strongest v1 sections
 (disciplines, lifecycle, Saudization) were kept.
+
+## Sources for the home page figures
+
+The stats strip on the home page shows no sources on the site (removed
+9 December 2026 at FTA's request). Keep them here and recheck them at least
+every six months:
+
+- Saudi Ministry of Industry & Mineral Resources: https://argaam.com/en/article/articledetail/id/1696909
+- Stevin Rock (July 2026): https://cfloworld.com/news-events/news/2026/jul/cflo-secures-major-order-from-stevin-rock-ras-al-khaimah/
+- Oman Ministry of Energy & Minerals (May 2026): https://www.omanobserver.om/article/1189574/business/economy/3-new-mining-blocks-3-projects-to-be-offered-for-investment-in-2026
+- USGS Mineral Commodity Summaries 2026: https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-cobalt.pdf
