@@ -1730,3 +1730,24 @@ body.nav-open { overflow: hidden; }
 @media (min-width: 60.0625rem) {
   .duo--contact > #team { position: sticky; top: calc(var(--hdr-h) + 1.5rem); }
 }
+
+/* Specialist desk cards beside the mandate list: two by two. */
+.proof__grid--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 34rem) { .proof__grid--duo { grid-template-columns: 1fr; } }
+.duo .figlist__row { grid-template-columns: 3.5rem minmax(0, 1fr); padding-block: 1.125rem; }
+
+/* Regions: the four markets as a two by two grid instead of four rows. */
+@media (min-width: 60.0625rem) {
+  .reach__panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reach__row { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .reach__row + .reach__row { border-top: 0; }
+  .reach__row:nth-child(n+3) { border-top: 1px solid var(--d-rule); }
+  .reach__row:nth-child(odd) { border-right: 1px solid var(--d-rule); }
+  .reach__lists { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .reach__lists li { font-size: .75rem; padding: .25rem .625rem; }
+}
+
+/* Capabilities: six services in three columns on wide screens. */
+@media (min-width: 62.0625rem) {
+  #capabilities .numgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
