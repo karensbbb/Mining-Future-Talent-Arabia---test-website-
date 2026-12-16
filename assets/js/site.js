@@ -199,6 +199,14 @@
       primary: ['/', 'Back to mining home'], secondary: ['/services.html', 'Our services']
     };
     var COPY = {
+      'three-form': {
+        title: 'Your role is <em>with Beth.</em>',
+        lede: 'Thank you. Beth will be in touch within one business day to confirm the role and book your 20 minute call.',
+        steps: ['Beth reads your request and contacts you within one business day.',
+                'Within five business days she sends three screened, anonymised candidate profiles.',
+                'You talk them through together on a 20 minute call. No obligation.'],
+        primary: ['/', 'Back to mining home'], secondary: ['/insights.html', 'Read our insights']
+      },
       'brief-form': client,
       'contact-form': client,
       'book-form': {
@@ -486,6 +494,141 @@
         });
       });
     });
+  })();
+
+  /* ----------------------------------------------------------------------
+     "3 candidates in 5 days" offer (three-candidates.html).
+     OFFER_LIVE = false keeps every placement hidden: the home banner
+     button, the cards beside the brief forms, the Insights banners and the
+     New Year pop up. A preview link (?preview=3candidates) shows them for
+     the rest of that browser session. To launch: set OFFER_LIVE = true,
+     bump the site.js version, and index three-candidates.html.
+     ---------------------------------------------------------------------- */
+  var OFFER_LIVE = false;
+  var o3params = new URLSearchParams(location.search);
+  var o3on = OFFER_LIVE;
+  try {
+    if (o3params.get('preview') === '3candidates') sessionStorage.setItem('fta-3c-preview', '1');
+    if (sessionStorage.getItem('fta-3c-preview')) o3on = true;
+  } catch (e) {
+    if (o3params.get('preview') === '3candidates') o3on = true;
+  }
+
+  /* Big Shoulders Display: the offer's display face, fetched only when an
+     offer graphic is on the page. */
+  function o3font() {
+    if (document.getElementById('o3-font')) return;
+    var font = document.createElement('link');
+    font.id = 'o3-font';
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&display=swap';
+    document.head.appendChild(font);
+  }
+
+  (function offer3() {
+    if (document.getElementById('three-form')) o3font();
+    if (!o3on) return;
+    var slots = document.querySelectorAll('[data-o3c]');
+    Array.prototype.forEach.call(slots, function (el) { el.hidden = false; });
+    if (slots.length) o3font();
+  })();
+
+  /* ----------------------------------------------------------------------
+     New Year pop up for the same offer, January 2027 only.
+     Shows once per visit (sessionStorage), a few seconds after the page
+     opens, on client facing pages, and only once the offer is switched on.
+     Switches itself off after 31 January (Gulf time).
+     Preview at any time with ?exclusive=preview.
+     ---------------------------------------------------------------------- */
+  (function exclusive() {
+    var START = Date.parse('2027-01-01T00:00:00+04:00');
+    var END = Date.parse('2027-02-01T00:00:00+04:00');
+    var KEY = 'fta-ny27-seen';
+    var params = o3params;
+
+    var preview = params.get('exclusive') === 'preview';
+    var now = Date.now();
+    if (!preview) {
+      if (!o3on || now < START || now >= END) return;
+      var path = location.pathname;
+      if (/for-candidates|thank-you|privacy|three-candidates|404/.test(path)) return;
+      try { if (sessionStorage.getItem(KEY)) return; } catch (e) { /* private mode: show */ }
+    }
+
+    function remember() { try { sessionStorage.setItem(KEY, '1'); } catch (e) {} }
+
+    o3font();
+
+    var img = '/assets/img/open-pit-sunset.webp';
+    var wrap = document.createElement('div');
+    wrap.className = 'xoffer';
+    wrap.hidden = true;
+    wrap.innerHTML =
+      '<div class="xoffer__scrim" data-xclose></div>' +
+      '<div class="xoffer__box" role="dialog" aria-modal="true" aria-labelledby="xoffer-title" aria-describedby="xoffer-desc">' +
+        '<button class="xoffer__x" type="button" data-xclose aria-label="Close">' +
+          '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6"/></svg>' +
+        '</button>' +
+        '<div class="xoffer__art" style="background-image:url(' + img + ')">' +
+          '<p class="xoffer__stamp"><span>For employers</span><span>Limited places</span></p>' +
+          '<p class="xoffer__big" aria-hidden="true"><span>3</span><small>in</small><span>5</span></p>' +
+        '</div>' +
+        '<div class="xoffer__body">' +
+          '<p class="xoffer__kicker">New Year exclusive</p>' +
+          '<h2 class="xoffer__title" id="xoffer-title">See who&rsquo;s actually available for <em>your hardest mining role.</em></h2>' +
+          '<p class="xoffer__lede" id="xoffer-desc">Get 3 screened candidates, free, in 5 business days. Name one hard to fill role; Beth sends three anonymised profiles, then talks you through them on a 20 minute call.</p>' +
+          '<ul class="xoffer__facts">' +
+            '<li><b>3</b><span>screened, anonymised profiles</span></li>' +
+            '<li><b>5</b><span>business days</span></li>' +
+            '<li><b>0</b><span>cost to you</span></li>' +
+          '</ul>' +
+          '<div class="xoffer__cta">' +
+            '<a class="btn btn--ore btn--pill" href="/three-candidates.html" data-xclaim>Get my 3 candidates <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg></a>' +
+            '<button class="xoffer__later" type="button" data-xclose>Not now</button>' +
+          '</div>' +
+          '<p class="xoffer__fine">For employers only. One role per company. Profiles are anonymised. Limited places each month.</p>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    var box = wrap.querySelector('.xoffer__box');
+    var lastFocus = null;
+
+    function open() {
+      lastFocus = document.activeElement;
+      wrap.hidden = false;
+      document.documentElement.classList.add('xoffer-open');
+      requestAnimationFrame(function () { wrap.classList.add('is-in'); });
+      wrap.querySelector('[data-xclaim]').focus({ preventScroll: true });
+      remember();
+      if (typeof window.gtag === 'function') window.gtag('event', 'exclusive_popup_view');
+      else if (window.dataLayer) window.dataLayer.push({ event: 'exclusive_popup_view' });
+    }
+    function close() {
+      wrap.classList.remove('is-in');
+      document.documentElement.classList.remove('xoffer-open');
+      setTimeout(function () { wrap.hidden = true; }, 250);
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+
+    Array.prototype.forEach.call(wrap.querySelectorAll('[data-xclose]'), function (el) {
+      el.addEventListener('click', close);
+    });
+    wrap.querySelector('[data-xclaim]').addEventListener('click', function () {
+      if (window.dataLayer) window.dataLayer.push({ event: 'exclusive_popup_claim' });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (wrap.hidden) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Tab') {
+        var f = box.querySelectorAll('a[href], button');
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    setTimeout(open, preview ? 600 : 3500);
   })();
 
   /* ----------------------------------------------------------------------

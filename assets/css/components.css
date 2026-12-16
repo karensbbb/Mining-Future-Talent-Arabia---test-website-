@@ -1751,3 +1751,259 @@ body.nav-open { overflow: hidden; }
 @media (min-width: 62.0625rem) {
   #capabilities .numgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ==========================================================================
+   NEW YEAR EXCLUSIVE POP UP ("3 in 5"), built by site.js, January 2027
+   Display face: Big Shoulders Display (loaded only when the pop up shows),
+   an industrial condensed face that sits well beside Archivo.
+   ========================================================================== */
+html.xoffer-open { overflow: hidden; }
+.xoffer {
+  position: fixed; inset: 0; z-index: 200;
+  display: grid; place-items: center;
+  padding: clamp(.75rem, 3vw, 2rem);
+}
+.xoffer[hidden] { display: none; }
+.xoffer__scrim {
+  position: absolute; inset: 0;
+  background: rgba(4, 18, 21, .72);
+  backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity .3s ease;
+}
+.xoffer__box {
+  position: relative;
+  width: min(60rem, 100%);
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  background: #0B2A30;
+  color: #F2EEE7;
+  border: 1px solid rgba(216, 164, 94, .35);
+  border-radius: 18px;
+  box-shadow: 0 40px 90px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.2);
+  opacity: 0; transform: translateY(18px) scale(.98);
+  transition: opacity .35s ease, transform .45s cubic-bezier(.16,.84,.3,1);
+}
+.xoffer.is-in .xoffer__scrim { opacity: 1; }
+.xoffer.is-in .xoffer__box { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .xoffer__box, .xoffer__scrim { transition: none; }
+}
+.xoffer__x {
+  position: absolute; top: .875rem; right: .875rem; z-index: 2;
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid rgba(242,238,231,.28);
+  background: rgba(11,42,48,.6); color: #F2EEE7; cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.xoffer__x:hover { background: rgba(242,238,231,.12); border-color: #F2EEE7; }
+
+/* Left: the open pit at sunset, with the big numerals over it. */
+.xoffer__art {
+  position: relative;
+  min-height: 100%;
+  background-size: cover; background-position: 40% center;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  isolation: isolate;
+  overflow: hidden;
+}
+.xoffer__art::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(11,42,48,.15) 0%, rgba(11,42,48,.25) 40%, rgba(11,42,48,.92) 100%),
+    linear-gradient(90deg, transparent 60%, rgba(11,42,48,.85) 100%);
+}
+.xoffer__stamp {
+  align-self: flex-start;
+  display: inline-flex; gap: .625rem; align-items: center;
+  font-family: var(--font-mono); font-size: .625rem; letter-spacing: .16em; text-transform: uppercase;
+  color: #0B2A30; background: #D8A45E;
+  border-radius: 999px; padding: .375rem .75rem;
+}
+.xoffer__stamp span + span::before { content: "·"; margin-right: .625rem; }
+.xoffer__big {
+  display: flex; align-items: baseline; gap: .1em;
+  font-family: "Big Shoulders Display", "Archivo", Impact, sans-serif;
+  font-weight: 900; line-height: .78; letter-spacing: -.01em;
+  text-transform: uppercase;
+  margin: 2.5rem 0 0;
+}
+.xoffer__big span {
+  font-size: clamp(7rem, 15vw, 11.5rem);
+  background: linear-gradient(175deg, #F6D7A4 0%, #E08B4E 48%, #B4552A 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,.45));
+}
+.xoffer__big small {
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 800;
+  color: #F2EEE7; letter-spacing: .06em; margin: 0 .15em;
+}
+
+/* Right: the offer. */
+.xoffer__body { padding: clamp(1.5rem, 4vw, 3rem); display: flex; flex-direction: column; }
+.xoffer__kicker {
+  display: flex; align-items: center; gap: .75rem;
+  font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .2em; text-transform: uppercase;
+  color: #D8A45E;
+}
+.xoffer__kicker::before { content: ""; width: 1.75rem; height: 1px; background: currentColor; }
+.xoffer__title {
+  margin-top: 1rem;
+  font-family: "Big Shoulders Display", var(--font-display);
+  font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2.25rem, 4.6vw, 3.5rem); line-height: .92; letter-spacing: .005em;
+  color: #fff;
+}
+.xoffer__title em { font-style: normal; color: #E08B4E; }
+.xoffer__lede { margin-top: 1.125rem; color: #A8BCC1; font-size: 1rem; line-height: 1.6; max-width: 30em; }
+.xoffer__facts {
+  list-style: none; padding: 0; margin: 1.5rem 0 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(232,228,219,.16); border-bottom: 1px solid rgba(232,228,219,.16);
+}
+.xoffer__facts li { padding: .875rem .75rem .875rem 0; display: flex; flex-direction: column; gap: .25rem; }
+.xoffer__facts li + li { padding-left: .875rem; border-left: 1px solid rgba(232,228,219,.16); }
+.xoffer__facts b {
+  font-family: "Big Shoulders Display", var(--font-display); font-weight: 900;
+  font-size: 2.25rem; line-height: 1; color: #D8A45E;
+}
+.xoffer__facts span { font-family: var(--font-mono); font-size: .625rem; letter-spacing: .1em; text-transform: uppercase; color: #A8BCC1; line-height: 1.5; }
+.xoffer__cta { margin-top: 1.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.xoffer__cta .btn svg { margin-left: .5rem; }
+.xoffer__later {
+  background: none; border: 0; cursor: pointer; padding: .5rem 0;
+  font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase;
+  color: #A8BCC1; text-decoration: underline; text-underline-offset: 4px;
+}
+.xoffer__later:hover { color: #F2EEE7; }
+.xoffer__fine { margin-top: auto; padding-top: 1.5rem; font-size: .75rem; color: #7C9298; line-height: 1.5; }
+
+@media (max-width: 46rem) {
+  .xoffer { align-items: end; padding: 0; }
+  .xoffer__box { grid-template-columns: 1fr; border-radius: 18px 18px 0 0; max-height: 94dvh; }
+  .xoffer__art { min-height: 0; flex-direction: row; align-items: flex-end; gap: 1rem; padding: 1.25rem 1.25rem 1rem; }
+  .xoffer__art::before { background: linear-gradient(180deg, rgba(11,42,48,.2) 0%, rgba(11,42,48,.95) 100%); }
+  .xoffer__stamp { position: absolute; top: 1rem; left: 1.25rem; }
+  .xoffer__big { margin-top: 3rem; }
+  .xoffer__big span { font-size: 5.5rem; }
+  .xoffer__big small { font-size: 1.5rem; }
+  .xoffer__body { padding: 1.25rem 1.25rem 1.5rem; }
+  .xoffer__fine { padding-top: 1rem; }
+}
+.xoffer__title { font-size: clamp(2rem, 3.6vw, 2.875rem); }
+
+/* ==========================================================================
+   "3 CANDIDATES IN 5 DAYS" OFFER
+   Placements carry data-o3c and the hidden attribute; site.js reveals them
+   when the offer is switched on (or on the preview link).
+   ========================================================================== */
+.o3[hidden], .btn--o3[hidden] { display: none !important; }
+.o3 { --o3-face: "Big Shoulders Display", var(--font-display); }
+.o3__tag {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-family: var(--font-mono); font-size: .625rem; letter-spacing: .16em; text-transform: uppercase;
+  color: #0B2A30; background: var(--brass); border-radius: var(--radius-pill);
+  padding: .3125rem .75rem;
+}
+.o3__title {
+  font-family: var(--o3-face); font-weight: 900; text-transform: uppercase;
+  line-height: .95; letter-spacing: .005em; color: #fff;
+}
+.o3__sub { color: var(--d-muted); }
+.o3__sub b { font-family: var(--o3-face); font-weight: 900; font-size: 1.35em; color: var(--brass); line-height: 1; }
+.o3__fine { font-size: .75rem; line-height: 1.5; color: var(--d-faint); }
+
+/* Card beside the brief forms (home and contact). */
+.o3--card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .875rem;
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+  padding: clamp(1.5rem, 3vw, 2rem);
+  border-radius: var(--radius);
+  border: 1px solid rgba(216,164,94,.4);
+  background:
+    linear-gradient(160deg, rgba(11,42,48,.88), rgba(11,42,48,.97)),
+    url(../img/open-pit-sunset.webp) center / cover;
+  box-shadow: var(--shadow-lg);
+}
+.o3--card .o3__title { font-size: clamp(1.75rem, 2.6vw, 2.25rem); }
+.o3--card .btn svg { margin-left: .5rem; }
+
+/* Banner at the end of each Insights article. */
+.o3--band {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin: clamp(2rem, 4vw, 3rem) 0 clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: var(--radius);
+  border-left: 4px solid var(--brass);
+  background:
+    linear-gradient(90deg, rgba(11,42,48,.96) 30%, rgba(11,42,48,.82)),
+    url(../img/open-pit-sunset.webp) center 60% / cover;
+  color: var(--d-fg);
+}
+.prose .o3--band p { margin: 0; }
+.o3--band .o3__text { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.o3--band .o3__title { font-size: clamp(1.375rem, 2.2vw, 1.75rem); }
+.o3--band .o3__sub { font-size: .9375rem; }
+.o3__big {
+  display: flex; align-items: baseline; gap: .05em;
+  font-family: var(--o3-face); font-weight: 900; line-height: .8; text-transform: uppercase;
+}
+.o3__big span {
+  font-size: clamp(3.75rem, 7vw, 5.25rem);
+  background: linear-gradient(175deg, #F6D7A4 0%, #E08B4E 48%, #B4552A 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.o3__big small { font-size: 1.25rem; font-weight: 800; color: #F2EEE7; margin: 0 .15em; letter-spacing: .06em; }
+@media (max-width: 46rem) {
+  .o3--band { grid-template-columns: 1fr; }
+  .o3--band .o3__big { display: none; }
+}
+
+/* Home banner: the offer button beside "Brief our mining team". */
+.btn--o3 { box-shadow: 0 0 0 4px rgba(216,164,94,.22); }
+
+/* The offer page. */
+.phero--o3 h1 { max-width: 15em; }
+.o3__tag--hero { margin-bottom: 1.25rem; }
+.o3__heroline { font-size: clamp(1.125rem, 1.8vw, 1.375rem); color: #F2EEE7; }
+.o3__heroline b { font-family: "Big Shoulders Display", var(--font-display); font-weight: 900; font-size: 1.6em; color: var(--brass); line-height: 1; }
+.o3steps { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+.o3steps li {
+  display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 1rem;
+  padding-block: 1.25rem; border-bottom: 1px solid var(--rule);
+}
+.o3steps b {
+  font-family: "Big Shoulders Display", var(--font-display); font-weight: 900;
+  font-size: 2.25rem; line-height: 1; color: var(--accent);
+}
+.o3steps h3 { font-size: 1.0625rem; }
+.o3steps p { margin-top: .375rem; font-size: .9375rem; color: var(--fg-muted); line-height: 1.6; }
+.o3who { display: flex; align-items: center; gap: 1rem; margin-top: 1.75rem; }
+.o3who img { width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; border: 2px solid var(--brass); }
+.o3who p { display: flex; flex-direction: column; gap: .25rem; }
+.o3who .person__name { font-family: var(--font-display); font-size: 1.125rem; }
+.o3who span { font-family: var(--font-mono); font-size: .625rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); line-height: 1.6; }
+.o3form__head { margin-bottom: 1.5rem; }
+.o3form__head h2 {
+  font-family: "Big Shoulders Display", var(--font-display); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2rem, 3.2vw, 2.5rem); line-height: 1;
+}
+.o3form__head p { margin-top: .375rem; color: var(--fg-muted); font-size: .9375rem; }
+.o3__fine--form { margin-top: 1rem; text-align: center; color: var(--fg-faint); }
+
+/* Inside an Insights article: keep the article's text styles off the banner. */
+.prose .o3--band p { line-height: 1.5; }
+.prose .o3--band .o3__tag { color: #0B2A30; }
+.prose .o3--band .o3__title { color: #fff; line-height: 1; }
+.prose .o3--band .o3__sub { color: var(--d-muted); }
+.prose .o3--band .o3__fine { color: var(--d-faint); }
+.prose .o3--band a.btn { color: #fff; text-decoration: none; }
+
+/* Home banner: the offer button as a brass outline, so it does not read as
+   a second "Submit your CV". */
+.btn--o3.btn--brass { background: transparent; color: var(--brass); border-color: var(--brass); box-shadow: none; }
+.btn--o3.btn--brass:hover { background: rgba(216,164,94,.14); color: #F6D7A4; }

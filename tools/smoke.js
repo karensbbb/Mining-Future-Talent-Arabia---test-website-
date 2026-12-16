@@ -270,7 +270,7 @@ async function main() {
     // Forms post normally (not AJAX) so FormSubmit's captcha runs and a CV
     // can be attached. Captcha must stay on: no _captcha=false anywhere.
     const ENDPOINT = 'https://formsubmit.co/recruitment@futuretalentarabia.com';
-    for (const route of ['/', '/contact.html', '/for-candidates.html']) {
+    for (const route of ['/', '/contact.html', '/for-candidates.html', '/three-candidates.html']) {
       const p = await browser.newPage();
       await p.goto(base + route, { waitUntil: 'networkidle2' });
       const wiring = await p.evaluate(() => Array.from(document.querySelectorAll('form[data-enquiry]'))
@@ -353,6 +353,7 @@ async function main() {
       ['contact-form', /Your brief is/, '/'],
       ['book-form', /Your meeting request is/, '/'],
       ['register-form', /Your CV is/, '/for-candidates.html'],
+      ['three-form', /Your role is/, '/'],
       ['', /Your message is/, '/'],
     ]) {
       const tp = await browser.newPage();
@@ -364,6 +365,22 @@ async function main() {
       }));
       check(`thank-you page for ${id || 'unknown form'} shows its message`, title.test(ty.h1) && ty.steps >= 2 && ty.back === back, ty.h1 + ' · ' + ty.back);
       await tp.close();
+    }
+
+    // "3 candidates in 5 days" offer: hidden until launch, shown on the preview link.
+    const o3Html = await (await fetch(base + '/three-candidates.html')).text();
+    check('3 candidates page is not indexed before launch', /name="robots" content="noindex/.test(o3Html));
+    check('3 candidates page has exactly one Google tag, first in <head>', googleTagOnce(o3Html));
+    for (const [route, n] of [['/', 2], ['/contact.html', 1], ['/insights.html', 3]]) {
+      const op = await browser.newPage();
+      await op.goto(base + route, { waitUntil: 'networkidle2' });
+      const off = await op.evaluate(() => Array.from(document.querySelectorAll('[data-o3c]')).filter((e) => e.offsetParent !== null).length);
+      await op.goto(base + route + '?preview=3candidates', { waitUntil: 'networkidle2' });
+      const on = await op.evaluate(() => Array.from(document.querySelectorAll('[data-o3c]')).filter((e) => e.offsetParent !== null && e.querySelector ? true : false).length);
+      const links = await op.evaluate(() => Array.from(document.querySelectorAll('[data-o3c]')).every((e) => (e.matches('a') ? e : e.querySelector('a.btn')).getAttribute('href') === 'three-candidates.html'));
+      check(`${route} keeps the 3 candidates offer hidden before launch`, off === 0, off + ' visible');
+      check(`${route} shows ${n} offer placements on the preview link`, on === n && links, on + ' visible');
+      await op.close();
     }
 
     // Search engines: robots.txt points at a sitemap that lists every page.

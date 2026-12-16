@@ -151,6 +151,7 @@
           Brief our mining team
           <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M9 1l4 4-4 4M0 5h12.5" stroke="currentColor" stroke-width="1.4"/></svg>
         </a>
+        <a class="btn btn--brass btn--pill btn--o3" href="three-candidates.html" data-o3c hidden>Get my 3 candidates</a>
         <a class="btn btn--brass btn--pill" href="for-candidates.html">Submit your CV</a>
         <a class="btn btn--ghost-dark btn--pill" href="services.html">See what we cover</a>
       </div>
@@ -1094,6 +1095,15 @@
               <span>No commitment to talk</span>
             </li>
           </ul>
+
+        <!-- 3 candidates offer: hidden until site.js switches it on (or ?preview=3candidates). -->
+        <aside class="o3 o3--card" data-o3c hidden aria-labelledby="o3-home">
+          <p class="o3__tag">Not ready for a full brief?</p>
+          <h3 class="o3__title" id="o3-home">See who&rsquo;s actually available for your hardest mining role.</h3>
+          <p class="o3__sub">Get <b>3</b> screened candidates, free, in <b>5</b> business days.</p>
+          <a class="btn btn--ore btn--pill" href="three-candidates.html">Get my 3 candidates <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M9 1l4 4-4 4M0 5h12.5" stroke="currentColor" stroke-width="1.4"/></svg></a>
+          <p class="o3__fine">For employers only. One role per company. Profiles are anonymised. Limited places each month.</p>
+        </aside>
       </div>
 
       <div class="duo__col">
@@ -1287,6 +1297,6 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=20261209c"></script>
+<script src="assets/js/site.js?v=20261216b"></script>
 </body>
 </html>
