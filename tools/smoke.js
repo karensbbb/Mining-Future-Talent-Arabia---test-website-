@@ -78,6 +78,16 @@ async function main() {
     args: ['--hide-scrollbars', '--allow-file-access-from-files'],
   });
 
+  // The offer pop up opens on the home page and would sit over the forms
+  // the other checks click, so every page starts with it marked as seen.
+  // The pop up's own checks use rawNewPage, which leaves it alone.
+  const rawNewPage = browser.newPage.bind(browser);
+  browser.newPage = async () => {
+    const pg = await rawNewPage();
+    await pg.evaluateOnNewDocument(() => { try { sessionStorage.setItem('fta-ny27-seen', '1'); } catch (e) {} });
+    return pg;
+  };
+
   try {
     for (const route of PAGES) {
       const page = await browser.newPage();
@@ -367,20 +377,36 @@ async function main() {
       await tp.close();
     }
 
-    // "3 candidates in 5 days" offer: hidden until launch, shown on the preview link.
+    // "3 candidates in 5 days" offer: switched on (OFFER_LIVE in site.js).
     const o3Html = await (await fetch(base + '/three-candidates.html')).text();
-    check('3 candidates page is not indexed before launch', /name="robots" content="noindex/.test(o3Html));
+    check('3 candidates page is indexed', /name="robots" content="index, follow/.test(o3Html));
+    check('sitemap lists the 3 candidates page', (await (await fetch(base + '/sitemap.xml')).text()).includes('/three-candidates.html</loc>'));
     check('3 candidates page has exactly one Google tag, first in <head>', googleTagOnce(o3Html));
     for (const [route, n] of [['/', 2], ['/contact.html', 1], ['/insights.html', 3]]) {
       const op = await browser.newPage();
       await op.goto(base + route, { waitUntil: 'networkidle2' });
       const off = await op.evaluate(() => Array.from(document.querySelectorAll('[data-o3c]')).filter((e) => e.offsetParent !== null).length);
-      await op.goto(base + route + '?preview=3candidates', { waitUntil: 'networkidle2' });
       const on = await op.evaluate(() => Array.from(document.querySelectorAll('[data-o3c]')).filter((e) => e.offsetParent !== null && e.querySelector ? true : false).length);
       const links = await op.evaluate(() => Array.from(document.querySelectorAll('[data-o3c]')).every((e) => (e.matches('a') ? e : e.querySelector('a.btn')).getAttribute('href') === 'three-candidates.html'));
-      check(`${route} keeps the 3 candidates offer hidden before launch`, off === 0, off + ' visible');
-      check(`${route} shows ${n} offer placements on the preview link`, on === n && links, on + ' visible');
+      check(`${route} shows ${n} offer placements`, off === n && on === n && links, off + ' visible');
       await op.close();
+    }
+
+    // The offer pop up: home page only, once per visit.
+    {
+      const pp = await rawNewPage();
+      const popup = async (url) => {
+        await pp.goto(base + url, { waitUntil: 'networkidle2' });
+        await new Promise((r) => setTimeout(r, 2200));
+        return pp.evaluate(() => { const x = document.querySelector('.xoffer'); return !!x && !x.hidden; });
+      };
+      check('home page opens the offer pop up on arrival', await popup('/'));
+      check('offer pop up links to the 3 candidates page',
+        (await pp.$eval('.xoffer [data-xclaim]', (a) => a.getAttribute('href'))) === '/three-candidates.html');
+      check('offer pop up shows once per visit', !(await popup('/')));
+      await pp.evaluate(() => sessionStorage.removeItem('fta-ny27-seen'));
+      check('offer pop up stays off other pages', !(await popup('/services.html')));
+      await pp.close();
     }
 
     // Search engines: robots.txt points at a sitemap that lists every page.

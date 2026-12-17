@@ -498,13 +498,13 @@
 
   /* ----------------------------------------------------------------------
      "3 candidates in 5 days" offer (three-candidates.html).
-     OFFER_LIVE = false keeps every placement hidden: the home banner
+     OFFER_LIVE switches every placement on or off: the home banner
      button, the cards beside the brief forms, the Insights banners and the
-     New Year pop up. A preview link (?preview=3candidates) shows them for
-     the rest of that browser session. To launch: set OFFER_LIVE = true,
-     bump the site.js version, and index three-candidates.html.
+     home page pop up. With it off, ?preview=3candidates shows them for
+     the rest of that browser session. Switched on 16 December 2026; to
+     pause it, set false, bump the site.js version, and noindex the page.
      ---------------------------------------------------------------------- */
-  var OFFER_LIVE = false;
+  var OFFER_LIVE = true;
   var o3params = new URLSearchParams(location.search);
   var o3on = OFFER_LIVE;
   try {
@@ -534,24 +534,20 @@
   })();
 
   /* ----------------------------------------------------------------------
-     New Year pop up for the same offer, January 2027 only.
-     Shows once per visit (sessionStorage), a few seconds after the page
-     opens, on client facing pages, and only once the offer is switched on.
-     Switches itself off after 31 January (Gulf time).
-     Preview at any time with ?exclusive=preview.
+     Pop up for the same offer on the home (landing) page.
+     Shows once per visit (sessionStorage), shortly after the home page
+     opens, whenever the offer is on (OFFER_LIVE, or the preview link).
+     ?exclusive=preview forces it on any page, for checking the design.
      ---------------------------------------------------------------------- */
   (function exclusive() {
-    var START = Date.parse('2027-01-01T00:00:00+04:00');
-    var END = Date.parse('2027-02-01T00:00:00+04:00');
     var KEY = 'fta-ny27-seen';
     var params = o3params;
 
     var preview = params.get('exclusive') === 'preview';
-    var now = Date.now();
     if (!preview) {
-      if (!o3on || now < START || now >= END) return;
+      if (!o3on) return;
       var path = location.pathname;
-      if (/for-candidates|thank-you|privacy|three-candidates|404/.test(path)) return;
+      if (!(path === '/' || /\/index\.html$/.test(path))) return;
       try { if (sessionStorage.getItem(KEY)) return; } catch (e) { /* private mode: show */ }
     }
 
@@ -628,7 +624,7 @@
       }
     });
 
-    setTimeout(open, preview ? 600 : 3500);
+    setTimeout(open, preview ? 600 : 1500);
   })();
 
   /* ----------------------------------------------------------------------
