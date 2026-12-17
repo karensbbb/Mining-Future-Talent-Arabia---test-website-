@@ -2104,3 +2104,22 @@ html.xoffer-open { overflow: hidden; }
   .xoffer__big span { font-size: 37cqw; }
   .xoffer__big small { font-size: 8cqw; }
 }
+
+/* IN tag: white with black lettering. */
+.xoffer__big small { background: #fff; color: #000; }
+
+/* "3 IN 5" as one line: the same face, size and white for all three. */
+.xoffer__big { gap: .12em; }
+.xoffer__big span, .xoffer__big small { font-size: 30cqw; }
+.xoffer__big small {
+  font-family: "Unbounded", "Archivo", Impact, sans-serif;
+  font-weight: 900; letter-spacing: -.04em; line-height: 1;
+  color: #fff; background: none; padding: 0; margin: 0; border-radius: 0;
+  transform: none; align-self: auto;
+}
+@media (max-width: 46rem) {
+  .xoffer__big span, .xoffer__big small { font-size: 24cqw; }
+}
+.xoffer__big small { margin: 0 .14em; }
+.xoffer__big span, .xoffer__big small { font-size: 27cqw; }
+@media (max-width: 46rem) { .xoffer__big span, .xoffer__big small { font-size: 22cqw; } }
