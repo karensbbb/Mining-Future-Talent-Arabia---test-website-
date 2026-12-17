@@ -2007,3 +2007,63 @@ html.xoffer-open { overflow: hidden; }
    a second "Submit your CV". */
 .btn--o3.btn--brass { background: transparent; color: var(--brass); border-color: var(--brass); box-shadow: none; }
 .btn--o3.btn--brass:hover { background: rgba(216,164,94,.14); color: #F6D7A4; }
+
+/* --------------------------------------------------------------------------
+   Pop up numerals, v2: "3 in 5" as the first thing seen. Unbounded Black,
+   set large over the photo, with the open pit showing through the figures
+   (the panel is darkened; the numerals carry the same photo, warmed).
+   -------------------------------------------------------------------------- */
+.xoffer__art {
+  background-image: var(--x-img);
+  background-size: cover; background-position: 40% center;
+  min-height: 30rem;
+}
+.xoffer__art::before {
+  background:
+    radial-gradient(120% 80% at 50% 55%, rgba(11,42,48,.55), rgba(11,42,48,.9) 75%),
+    linear-gradient(90deg, transparent 70%, rgba(11,42,48,.9) 100%);
+}
+.xoffer__stamp { position: relative; z-index: 2; }
+.xoffer__big {
+  position: absolute; inset: 0; margin: 0;
+  display: flex; align-items: center; justify-content: center; gap: .04em;
+  padding-top: 1.5rem;
+  font-family: "Unbounded", "Archivo", Impact, sans-serif;
+  font-weight: 900; line-height: 1; letter-spacing: -.04em; text-transform: none;
+  /* The same photo as the panel, warmed, clipped to the figures. */
+  background-image:
+    linear-gradient(165deg, rgba(255,214,150,.55) 0%, rgba(224,139,78,.35) 45%, rgba(180,85,42,.55) 100%),
+    var(--x-img);
+  background-size: cover; background-position: 40% center;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 30px rgba(0,0,0,.55));
+}
+.xoffer__big span {
+  font-size: clamp(8rem, 15vw, 12.5rem);
+  background: none; color: transparent;
+  -webkit-text-stroke: 2px rgba(246,215,164,.95);
+  filter: none;
+}
+.xoffer__big small {
+  align-self: center;
+  font-family: "Big Shoulders Display", var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 900; letter-spacing: .14em; text-transform: uppercase;
+  color: #0B2A30; background: #D8A45E;
+  -webkit-background-clip: border-box; background-clip: border-box;
+  border-radius: 999px; padding: .35em .6em .3em .74em; margin: 0 .2em;
+  transform: translateY(.15em) rotate(-6deg);
+}
+@media (max-width: 46rem) {
+  .xoffer__art { min-height: 15rem; }
+  .xoffer__big { padding-top: 2.25rem; }
+  .xoffer__big span { font-size: 7.25rem; -webkit-text-stroke-width: 1.5px; }
+  .xoffer__big small { font-size: 1.125rem; }
+}
+.xoffer__big span { font-size: clamp(7rem, 11.5vw, 10.25rem); }
+.xoffer__big {
+  background-image:
+    linear-gradient(165deg, rgba(255,226,170,.7) 0%, rgba(232,150,84,.45) 50%, rgba(196,96,44,.6) 100%),
+    var(--x-img);
+}
+@media (max-width: 46rem) { .xoffer__big span { font-size: 6.25rem; } }

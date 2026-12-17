@@ -521,7 +521,7 @@
     var font = document.createElement('link');
     font.id = 'o3-font';
     font.rel = 'stylesheet';
-    font.href = 'https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&display=swap';
+    font.href = 'https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Unbounded:wght@900&display=swap';
     document.head.appendChild(font);
   }
 
@@ -565,7 +565,7 @@
         '<button class="xoffer__x" type="button" data-xclose aria-label="Close">' +
           '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6"/></svg>' +
         '</button>' +
-        '<div class="xoffer__art" style="background-image:url(' + img + ')">' +
+        '<div class="xoffer__art" style="--x-img:url(' + img + ')">' +
           '<p class="xoffer__stamp"><span>For employers</span><span>Limited places</span></p>' +
           '<p class="xoffer__big" aria-hidden="true"><span>3</span><small>in</small><span>5</span></p>' +
         '</div>' +
