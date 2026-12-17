@@ -2067,3 +2067,40 @@ html.xoffer-open { overflow: hidden; }
     var(--x-img);
 }
 @media (max-width: 46rem) { .xoffer__big span { font-size: 6.25rem; } }
+
+/* Pop up numerals, v3: solid white figures filling the photo panel, and a
+   larger "in" tag with black lettering. */
+.xoffer__big {
+  background: none;
+  -webkit-background-clip: border-box; background-clip: border-box;
+  gap: .06em; padding-inline: .5rem;
+  filter: drop-shadow(0 12px 34px rgba(0,0,0,.6));
+}
+.xoffer__big span {
+  font-size: clamp(8rem, 14vw, 12.5rem);
+  color: #fff;
+  -webkit-text-stroke: 0;
+}
+.xoffer__big small {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  color: #000;
+  padding: .3em .55em .25em .68em;
+}
+@media (max-width: 46rem) {
+  .xoffer__big span { font-size: 7.5rem; }
+  .xoffer__big small { font-size: 1.5rem; }
+}
+/* Size the figures to the panel, not the window, so they fill it without clipping. */
+.xoffer__art { container-type: inline-size; }
+.xoffer__big span { font-size: 41cqw; }
+.xoffer__big small { font-size: 9.5cqw; }
+@media (max-width: 46rem) {
+  .xoffer__big span { font-size: 33cqw; }
+  .xoffer__big small { font-size: 7cqw; }
+}
+.xoffer__big span { font-size: 49cqw; }
+.xoffer__big small { font-size: 11cqw; }
+@media (max-width: 46rem) {
+  .xoffer__big span { font-size: 37cqw; }
+  .xoffer__big small { font-size: 8cqw; }
+}
