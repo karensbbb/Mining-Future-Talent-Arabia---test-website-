@@ -145,9 +145,9 @@ page. Every figure is dated and links to its source (government, regulator,
 USGS or company release). Review them at least every six months, and only
 add a figure you can link to a credible source. Not a claim about FTA.
 
-**Service commitments** — the employer image chips (`4` business days to first longlist, `14`
+**Service commitments** — the employer image chips (`5` business days to first longlist, `14`
 disciplines, `6` GCC markets) and the four process SLA chips (response within 1
-business day · first longlist in 4 business days · shortlist inside 10 working days ·
+business day · first longlist in 5 business days · shortlist inside 10 working days ·
 tracked to your start date). These state what the desk undertakes to do, not
 past performance. The SLA chips appear on three pages — `index.html`,
 `services.html` and `contact.html` — so change all three together.

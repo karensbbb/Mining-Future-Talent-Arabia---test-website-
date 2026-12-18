@@ -195,7 +195,7 @@
       lede: 'Thank you. We treat every brief as confidential. The consultant who covers your market will reply by email within one business day.',
       steps: ['We read your brief and pass it to the consultant who covers your market.',
               'They reply within one business day to agree the scope of the search.',
-              'Once the search is agreed, your first longlist follows in 4 business days.'],
+              'Once the search is agreed, your first longlist follows in 5 business days.'],
       primary: ['/', 'Back to mining home'], secondary: ['/services.html', 'Our services']
     };
     var COPY = {
