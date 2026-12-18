@@ -2123,3 +2123,6 @@ html.xoffer-open { overflow: hidden; }
 .xoffer__big small { margin: 0 .14em; }
 .xoffer__big span, .xoffer__big small { font-size: 27cqw; }
 @media (max-width: 46rem) { .xoffer__big span, .xoffer__big small { font-size: 22cqw; } }
+
+/* hCaptcha above the send button (client forms, once the key is set). */
+.form__captcha { min-height: 78px; margin-bottom: 1.25rem; }

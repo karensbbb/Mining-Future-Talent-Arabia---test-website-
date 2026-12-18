@@ -249,6 +249,33 @@
 
     var DESK = 'recruitment@futuretalentarabia.com';
     var openedAt = Date.now();
+
+    /* Web3Forms access key for recruitment@ (safe to be public). Empty:
+       the client forms send through FormSubmit with no captcha. Set: they
+       show hCaptcha and send through Web3Forms, which checks the captcha
+       itself before delivering. hCaptcha must also be switched on for the
+       form in the Web3Forms dashboard, or it is not enforced. */
+    var W3F_KEY = 'c9c2218e-9dff-4641-8ec1-cac1ae31ab42';
+    var W3F_URL = 'https://api.web3forms.com/submit';
+    /* Web3Forms' shared hCaptcha site key for its free plan. */
+    var HCAPTCHA_SITE = '50b2fe65-b00b-4b9e-ad62-3ba471098be2';
+    var captchaWaiting = null;
+
+    /* hCaptcha is fetched once, and only when a visitor nears a form. */
+    function withCaptcha(ready) {
+      if (window.hcaptcha && window.hcaptcha.render) { ready(); return; }
+      if (captchaWaiting) { captchaWaiting.push(ready); return; }
+      captchaWaiting = [ready];
+      window.ftaCaptchaReady = function () {
+        captchaWaiting.forEach(function (fn) { fn(); });
+        captchaWaiting = null;
+      };
+      var s = document.createElement('script');
+      s.src = 'https://js.hcaptcha.com/1/api.js?render=explicit&onload=ftaCaptchaReady';
+      s.async = true;
+      s.onerror = function () { captchaWaiting = null; s.remove(); };
+      document.head.appendChild(s);
+    }
     var sentId = (location.search.match(/[?&]sent=([^&#]*)/) || [])[1];
     if (sentId) sentId = decodeURIComponent(sentId);
 
@@ -257,6 +284,46 @@
       var submit = form.querySelector('button[type="submit"]');
       var submitLabel = submit ? submit.textContent : '';
       var to = form.getAttribute('data-mailto') || DESK;
+      /* The CV form stays with FormSubmit: it carries a file. */
+      var usesCaptcha = !!W3F_KEY && !form.querySelector('input[type="file"]');
+      var captchaId = null;
+      var startCaptcha = function () {};
+
+      if (usesCaptcha && submit) {
+        var captchaBox = document.createElement('div');
+        captchaBox.className = 'form__captcha';
+        submit.parentNode.insertBefore(captchaBox, submit);
+        /* hCaptcha's normal box is 303px wide. Narrow phones get the compact
+           one, and turning the screen swaps it unless already ticked. */
+        var captchaSize = '';
+        var drawCaptcha = function () {
+          var size = captchaBox.clientWidth < 303 ? 'compact' : 'normal';
+          if (size === captchaSize) return;
+          if (captchaId !== null) {
+            if (window.hcaptcha.getResponse(captchaId)) return;
+            window.hcaptcha.remove(captchaId);
+            captchaBox.textContent = '';
+          }
+          captchaSize = size;
+          var rgb = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255]).map(Number);
+          captchaId = window.hcaptcha.render(captchaBox, {
+            sitekey: HCAPTCHA_SITE,
+            theme: rgb[0] < 128 ? 'dark' : 'light',
+            size: size
+          });
+        };
+        startCaptcha = function () {
+          withCaptcha(function () { if (captchaId === null) drawCaptcha(); });
+        };
+        window.addEventListener('resize', function () { if (captchaId !== null) drawCaptcha(); });
+        form.addEventListener('focusin', startCaptcha);
+        if ('IntersectionObserver' in window) {
+          var near = new IntersectionObserver(function (entries) {
+            if (entries.some(function (en) { return en.isIntersecting; })) { near.disconnect(); startCaptcha(); }
+          }, { rootMargin: '400px' });
+          near.observe(form);
+        } else startCaptcha();
+      }
 
       function say(msg, kind) {
         if (!status) return;
@@ -388,6 +455,20 @@
            seconds of the page opening is treated as a bot. */
         if (Date.now() - openedAt < 3000) return;
 
+        var token = '';
+        if (usesCaptcha) {
+          if (captchaId === null) {
+            startCaptcha();
+            say('The robot check is still loading. Please try again in a moment, or email ' + to + '.', 'err');
+            return;
+          }
+          token = window.hcaptcha.getResponse(captchaId);
+          if (!token) {
+            say('Please tick the robot check above the button, then send again.', 'err');
+            return;
+          }
+        }
+
         /* Sent as plain form fields (not JSON) so the browser makes one
            request instead of a permission check followed by the send:
            FormSubmit can take several seconds per request. */
@@ -410,8 +491,35 @@
           if (done) return;
           done = true;
           if (submit) { submit.disabled = false; submit.textContent = submitLabel; }
+          /* A captcha answer works once: ask for a new one. */
+          if (usesCaptcha) window.hcaptcha.reset(captchaId);
           say('Sorry, your enquiry could not be sent just now. Please email it to ' + to + ' and we will pick it up straight away.', 'err');
         }
+
+        /* Web3Forms answers promptly and can refuse a captcha, so wait for
+           its real answer (up to 30 seconds) and never assume success. */
+        if (usesCaptcha) {
+          var mail = new FormData();
+          data.forEach(function (value, key) {
+            if (key.charAt(0) === '_' || key === 'h-captcha-response' || key === 'g-recaptcha-response') return;
+            mail.append(key, value);
+          });
+          mail.append('access_key', W3F_KEY);
+          mail.append('subject', subject);
+          mail.append('from_name', 'FTA Mining website');
+          mail.append('h-captcha-response', token);
+          var limit = setTimeout(fail, 30000);
+          fetch(W3F_URL, { method: 'POST', headers: { 'Accept': 'application/json' }, body: mail })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (body) {
+                clearTimeout(limit);
+                if (res.ok && body.success === true) finish();
+                else fail();
+              });
+            }).catch(function () { clearTimeout(limit); fail(); });
+          return;
+        }
+
         /* FormSubmit only answers once it has emailed the desk, which on
            9 December 2026 took up to 80 seconds. keepalive lets the send
            carry on after the visitor moves to the thank-you page, so they

@@ -8,7 +8,7 @@ serve the folder.
 
 ```bash
 npm run serve     # http://localhost:4321
-npm test          # 326 behavioural checks against the running server
+npm test          # 342 behavioural checks against the running server
 npm run copy      # house style: no dashes, British English, in all visible copy
 npm run shot -- http://localhost:4321/ --all --scale 1
 ```
@@ -67,8 +67,20 @@ The landing page one is short on purpose — it is the low-friction route in, an
 it links across to the detailed form for anyone who wants to give full context
 up front. `npm test` asserts it stays at those four fields.
 
-All four deliver to **recruitment@futuretalentarabia.com**. Each is wired the
-same way:
+All of them deliver to **recruitment@futuretalentarabia.com**.
+
+**Client forms** (`brief-form`, `contact-form`, `book-form`, `three-form`)
+send through **Web3Forms** (free plan, 250 submissions a month) with an
+**hCaptcha** box that `site.js` adds above the send button. Web3Forms checks
+the captcha before delivering. The access key is `W3F_KEY` in `site.js`; it is
+meant to be public. hCaptcha must be selected as the spam protection in the
+form's settings at app.web3forms.com, or the captcha is shown but not enforced.
+Emptying `W3F_KEY` sends these forms back through FormSubmit, without a captcha.
+
+**The CV form** (`register-form`) stays on **FormSubmit**, because attachments
+need Web3Forms' paid plan. The notes below describe that FormSubmit route.
+
+The markup of every form is the same:
 
 ```html
 <form id="brief-form" data-enquiry
@@ -94,7 +106,7 @@ Each form also carries a honeypot (`_honey`), which FormSubmit drops as spam.
 
 ### Activation
 
-Every form posts to `https://formsubmit.co/recruitment@futuretalentarabia.com`.
+The CV form posts to `https://formsubmit.co/recruitment@futuretalentarabia.com`.
 The inbox is named in the endpoint (it is already public in every footer), so
 there is no doubt where submissions go. On 9 December 2026 this replaced the
 hashed alias `02d130beabb92543c96ec571fce3949e`: FormSubmit accepted posts to
@@ -107,7 +119,7 @@ submission is delivered. `npm test` pins this endpoint in `tools/smoke.js`.
 
 ### If you would rather not use a third-party relay
 
-Submissions pass through formsubmit.co, which means enquiry contents transit a
+Submissions pass through Web3Forms or formsubmit.co, which means enquiry contents transit a
 third party. Given the confidentiality commitment this site makes, you may
 prefer not to. Swapping is a one-line change per form: replace the
 `action` value with any handler that accepts a `multipart/form-data` POST
@@ -115,7 +127,7 @@ and returns 2xx:
 
 - your own mail handler on the site's hosting;
 - your ATS or CRM's inbound webhook;
-- Formspree / Basin / Web3Forms, if you want an account-backed service.
+- Formspree or Basin, if you want an account-backed service.
 
 `npm test` asserts that every form on the site points at the desk address — it
 will fail loudly if a form is ever wired somewhere else.
@@ -159,7 +171,7 @@ loops), `.proofcard` takes awards or testimonials as-is, and both `.chip` and
 - `robots.txt` and `sitemap.xml` are at the root. Add a page to the site, add it to the sitemap; `npm test` checks every page is listed. Submit the sitemap in Google Search Console once the domain is verified there.
 - Search: every page has a unique title, a description under 165 characters, canonical, Open Graph and Twitter tags, and `robots` set to index. The home page carries EmploymentAgency and WebSite structured data linking this site to futuretalentarabia.com, LinkedIn and Beth Gee. `npm test` checks all of this.
 - Photos load as WebP (about 90% smaller than the PNG originals, which stay in `assets/img` and `FTA_BRAND_ASSETS`). Change a photo by replacing the PNG and running `node tools/optimise-images.js`.
-- `privacy.html` is linked from the site footer and all enquiry consent labels. Before launch, have FTA review its responsible legal entity, applicable privacy requirements, FormSubmit/vendor terms, data-transfer details and retention practices.
+- `privacy.html` is linked from the site footer and all enquiry consent labels. Before launch, have FTA review its responsible legal entity, applicable privacy requirements, Web3Forms, hCaptcha and FormSubmit terms, data-transfer details and retention practices.
 
 ---
 

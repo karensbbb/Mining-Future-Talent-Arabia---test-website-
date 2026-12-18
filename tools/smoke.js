@@ -88,7 +88,15 @@ async function main() {
     return pg;
   };
 
+  // --part=pages, content, relay and captcha can run at the same time, in
+  // separate processes; the default runs all four in turn.
+  const part = (process.argv.join(' ').match(/--part=(\w+)/) || [])[1] || 'all';
+  const runs = (name) => part === 'all' || part === name;
+  if (!['all', 'pages', 'content', 'relay', 'captcha'].includes(part)) throw new Error('unknown --part: ' + part);
+  const ENDPOINT = 'https://formsubmit.co/recruitment@futuretalentarabia.com';
+
   try {
+    if (runs('pages')) {
     for (const route of PAGES) {
       const page = await browser.newPage();
       const consoleErrors = [];
@@ -225,6 +233,9 @@ async function main() {
       await page.close();
     }
 
+    }
+
+    if (runs('content')) {
     // Form: an empty submit must be refused in the page, not posted away.
     const page = await browser.newPage();
     await page.setViewport({ width: 1440, height: 900 });
@@ -279,7 +290,6 @@ async function main() {
     const DESK = 'recruitment@futuretalentarabia.com';
     // Forms post normally (not AJAX) so FormSubmit's captcha runs and a CV
     // can be attached. Captcha must stay on: no _captcha=false anywhere.
-    const ENDPOINT = 'https://formsubmit.co/recruitment@futuretalentarabia.com';
     for (const route of ['/', '/contact.html', '/for-candidates.html', '/three-candidates.html']) {
       const p = await browser.newPage();
       await p.goto(base + route, { waitUntil: 'networkidle2' });
@@ -515,15 +525,22 @@ async function main() {
     check('booking form has its own thank-you', /meeting request/i.test(bookingRules.success));
     await bp.close();
 
-    // Client forms send through FormSubmit's direct route (/ajax/), the one
-    // proven to reach the inbox. Requests are caught and answered here, so
+    }
+
+    if (runs('relay')) {
+    // Fallback: with W3F_KEY emptied, client forms send through FormSubmit's
+    // direct route (/ajax/). Requests are caught and answered here, so
     // nothing reaches the inbox.
     const AJAX = ENDPOINT.replace('formsubmit.co/', 'formsubmit.co/ajax/');
     async function sendBrief(reply, waitMs) {
       const rp = await browser.newPage();
       await rp.setRequestInterception(true);
       const seen = { posts: [] };
-      rp.on('request', (req) => {
+      rp.on('request', async (req) => {
+        if (/\/assets\/js\/site\.js/.test(req.url())) {
+          const js = await (await fetch(base + '/assets/js/site.js')).text();
+          return req.respond({ status: 200, contentType: 'text/javascript', body: js.replace(/var W3F_KEY = '[^']*';/, "var W3F_KEY = '';") });
+        }
         if (req.url().includes('formsubmit.co')) {
           seen.posts.push({ url: req.url(), method: req.method(), body: req.postData() || '' });
           if (req.method() === 'OPTIONS') return req.respond({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST' } });
@@ -575,6 +592,81 @@ async function main() {
 
     const fast = await sendBrief({ success: 'true' }, 0);
     check('a form sent instantly (a bot) is not posted', !fast.post);
+
+    }
+
+    if (runs('captcha')) {
+    const siteJs = await (await fetch(base + '/assets/js/site.js')).text();
+    check('Web3Forms access key for recruitment@ is set', siteJs.includes("var W3F_KEY = 'c9c2218e-9dff-4641-8ec1-cac1ae31ab42';"));
+    // Client forms with a Web3Forms key: hCaptcha shown, sent to Web3Forms.
+    // The key is written into site.js on the way to the browser, and both
+    // hCaptcha and Web3Forms are stand-ins, so nothing leaves this machine.
+    async function sendCaptcha(route, id, opts) {
+      const own = await puppeteer.launch({ executablePath: resolveBrowser(), headless: true });
+      const cp = await own.newPage();
+      await cp.evaluateOnNewDocument(() => { try { sessionStorage.setItem('fta-ny27-seen', '1'); } catch (e) {} });
+      const seen = { posts: [], formsubmit: 0 };
+      await cp.setRequestInterception(true);
+      cp.on('request', async (req) => {
+        const host = new URL(req.url()).hostname;
+        if (/\/assets\/js\/site\.js/.test(req.url())) {
+          const js = await (await fetch(base + '/assets/js/site.js')).text();
+          return req.respond({ status: 200, contentType: 'text/javascript', body: js.replace(/var W3F_KEY = '[^']*';/, "var W3F_KEY = 'test-key';") });
+        }
+        if (host === 'js.hcaptcha.com') {
+          return req.respond({ status: 200, contentType: 'text/javascript',
+            body: 'window.hcaptcha={n:0,resets:0,render:function(el){el.setAttribute("data-rendered","1");return this.n++},getResponse:function(){return ' + JSON.stringify(opts.token) + '},reset:function(){this.resets++}};ftaCaptchaReady();' });
+        }
+        if (host === 'api.web3forms.com') {
+          seen.posts.push(req.postData() || '');
+          return req.respond({ status: opts.ok ? 200 : 400, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ success: opts.ok }) });
+        }
+        if (host === 'formsubmit.co') { seen.formsubmit += 1; return req.abort(); }
+        return req.continue();
+      });
+      await cp.goto(base + route, { waitUntil: 'networkidle2' });
+      await cp.evaluate((fid) => {
+        const f = document.getElementById(fid);
+        f.scrollIntoView();
+        f.querySelectorAll('[required]').forEach((el) => {
+          if (el.type === 'file') return;
+          if (el.type === 'checkbox') el.checked = true;
+          else if (el.tagName === 'SELECT') el.selectedIndex = 1;
+          else if (el.type === 'email') el.value = 'test@example.com';
+          else if (el.type === 'date') el.value = el.min || '2030-01-07';
+          else el.value = 'Test';
+        });
+      }, id);
+      await new Promise((r) => setTimeout(r, 3200));
+      seen.box = await cp.evaluate((fid) => !!document.querySelector('#' + fid + ' .form__captcha[data-rendered]'), id);
+      await cp.evaluate((fid) => document.querySelector('#' + fid + ' button[type="submit"]').click(), id);
+      await new Promise((r) => setTimeout(r, 1500));
+      seen.url = cp.url();
+      seen.status = await cp.evaluate((fid) => { const s = document.querySelector('#' + fid + ' .form__status'); return s && !s.hidden ? s.textContent : ''; }, id).catch(() => '');
+      seen.resets = await cp.evaluate(() => (window.hcaptcha || {}).resets || 0);
+      await own.close();
+      return seen;
+    }
+    // Independent, so they run side by side, at most four at a time. Each
+    // has its own browser: Chrome pauses tabs that are in the background.
+    const captchaForms = [['/', 'brief-form'], ['/contact.html', 'contact-form'], ['/contact.html', 'book-form'], ['/three-candidates.html', 'three-form']];
+    const [unticked, rejected, cvForm] = await Promise.all([
+      sendCaptcha('/', 'brief-form', { token: '', ok: true }),
+      sendCaptcha('/', 'brief-form', { token: 'bad', ok: false }),
+      sendCaptcha('/for-candidates.html', 'register-form', { token: 'tok', ok: true }),
+    ]);
+    const sent = await Promise.all(captchaForms.map(([route, id]) => sendCaptcha(route, id, { token: 'tok', ok: true })));
+    captchaForms.forEach(([, id], i) => {
+      const s = sent[i];
+      check(id + ' shows the captcha', s.box);
+      check(id + ' sends once to Web3Forms with key and captcha answer',
+        s.posts.length === 1 && s.formsubmit === 0 && ['access_key', 'h-captcha-response', 'subject', 'email'].every((k) => s.posts[0].includes('name="' + k + '"')) && !s.posts[0].includes('name="_'), s.posts.length + ' posts ' + s.status);
+      check(id + ' lands on its thank-you page', s.url.endsWith('/thank-you.html?sent=' + id), s.url);
+    });
+    check('an unticked captcha stops the send', unticked.posts.length === 0 && /tick the robot check/.test(unticked.status), unticked.status);
+    check('a rejected captcha shows the error and resets', /could not be sent/.test(rejected.status) && rejected.resets === 1 && !/thank-you/.test(rejected.url), rejected.status);
+    check('CV form stays off Web3Forms', !cvForm.box && cvForm.posts.length === 0);
+    }
   } finally {
     await browser.close();
   }
